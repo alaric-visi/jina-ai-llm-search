@@ -1,0 +1,28 @@
+{
+  "name": "jina-ai-llm-search",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone TypeScript studio for live web search and page reading formatted for LLMs and AI agents via Jina AI.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "node server.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "browserslist": [
+    "defaults"
+  ],
+  "dependencies": {
+    "@netlify/functions": "^5.1.0",
+    "dompurify": "^3.2.4",
+    "marked": "^15.0.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}
