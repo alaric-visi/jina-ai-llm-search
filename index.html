@@ -16,7 +16,6 @@
     />
   </head>
   <body>
-<script is:inline src="https://cdn.jsdelivr.net/npm/dompurify@3.4.17/dist/purify.min.js" integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <div class="app-container" id="app">
     <!-- Ambient Background Lighting -->
@@ -588,7 +587,7 @@
               "Copy link" creates a link containing your query and site filter, so anyone you send it to can see them. It never includes your API key, and opening a link fills in the query without running it.
             </p>
             <p class="modal-sec-text">
-              The page loads two open-source libraries (marked and DOMPurify) from the jsDelivr CDN, which can see your IP address when they load. Integrity hashes stop them running if they've been altered. No fonts are loaded from third parties, and images inside search results aren't loaded unless you open them.
+              The two open-source libraries used to render results (marked and DOMPurify) are bundled locally with this app — no third-party CDN scripts are loaded. Web fonts (Inter and JetBrains Mono) are loaded from Google Fonts, which can see your IP address when they load. Images inside search results aren't loaded unless you open them.
             </p>
           </div>
 
