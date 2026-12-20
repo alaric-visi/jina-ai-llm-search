@@ -81,7 +81,7 @@ PORT=8765 npm start
 
 - **Zero server-side keys** — No API keys, `.env` files, or backend proxies exist in this repository.
 - **Direct browser-to-Jina requests** — Queries, target URLs, and the user's API key go straight from the browser to `https://s.jina.ai` / `https://r.jina.ai` over HTTPS.
-- **Sanitized Markdown rendering** — `marked` output is sanitized with `DOMPurify`, both bundled locally (no third-party CDN scripts; web fonts `Inter` and `JetBrains Mono` are loaded from Google Fonts).
+- **Sanitized Markdown rendering** — `marked` output is sanitized with `DOMPurify`, both bundled locally (no third-party CDN scripts; the `Inter` web font is loaded from Google Fonts).
 - **Local browser storage** — API keys and search history (`llm-search:*` / IndexedDB `llm-search`) stay local to the user's browser.
 
 ## Developer Console Helpers
