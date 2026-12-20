@@ -101,6 +101,10 @@
           </svg>
           <span>About</span>
         </button>
+
+        <button type="button" class="btn-demo-pill" id="btn-try-demo" title="Load illustrative test data without an API key">
+          Try Demo
+        </button>
       </div>
     </header>
 
@@ -166,13 +170,19 @@
           </div>
 
           <!-- Main CTA Search Button (becomes "Cancel search" while a search runs) -->
-          <div class="cta-row">
+          <div class="cta-row cta-stack">
             <button type="button" class="btn-search-primary" id="btn-execute-search">
               <span class="btn-spinner hidden" id="search-spinner" aria-hidden="true"></span>
               <svg aria-hidden="true" focusable="false" class="btn-sparkle-icon" id="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4l-2.1 2.1m-8.6 8.6l-2.1 2.1m0-12.8l2.1 2.1m8.6 8.6l2.1 2.1"/>
               </svg>
               <span id="btn-search-text">Search the web</span>
+            </button>
+            <button type="button" class="btn-demo-secondary" id="btn-load-demo">
+              <svg aria-hidden="true" focusable="false" class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span>Load test data (no API key needed)</span>
             </button>
           </div>
 

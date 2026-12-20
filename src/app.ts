@@ -3314,6 +3314,17 @@ Back to top
 
     el.btnToggleAdvanced.addEventListener('click', () => toggleAdvanced());
 
+    const openDemoSample = () => {
+      const currentIdx = state.result && state.result.isSample
+        ? SAMPLES.findIndex((s) => s.id === state.result.sampleId || s.query === state.result.query)
+        : -1;
+      const nextSample = SAMPLES[(currentIdx + 1) % SAMPLES.length];
+      clearError();
+      loadSample(nextSample.id);
+    };
+    document.getElementById('btn-try-demo')?.addEventListener('click', openDemoSample);
+    document.getElementById('btn-load-demo')?.addEventListener('click', openDemoSample);
+
     el.inputApiKey.addEventListener('input', (e) => {
       state.apiKey = e.target.value;
       persistApiKey();
