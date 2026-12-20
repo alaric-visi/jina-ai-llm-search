@@ -2,7 +2,18 @@
 
 A standalone, 100% client-side TypeScript studio for live web search and webpage reading formatted specifically for LLMs and AI agents via Jina AI's Search (`https://s.jina.ai`) and Reader (`https://r.jina.ai`) APIs.
 
-**Bring Your Own Key (BYOK)**: There is no backend server, no proxy, and no built-in or shared API key anywhere in this project. Every user must enter their personal Jina API key in the frontend UI, and requests go directly from the browser to Jina AI over HTTPS.
+**Bring Your Own Key (BYOK)**: There is no backend server, no proxy, and no built-in or shared API key anywhere in this project. Every user must enter their personal Jina API key in the frontend UI, and requests go directly from the browser to Jina AI over HTTPS. Click **Try Demo** in the header (or **Load test data**) to explore the app offline without an API key.
+
+## Screenshots
+
+### Initial Studio View (BYOK & Demo Controls)
+![Jina AI LLM Search initial view with API key prompt and Try Demo button](docs/screenshots/initial-empty-state.png)
+
+### Sources View (Boilerplate Cleanup & Rendered Markdown)
+![Jina AI LLM Search sources view showing expanded Markdown and token cleanup summary](docs/screenshots/sources-expanded.png)
+
+### Output View (Markdown / XML / JSON Builder)
+![Jina AI LLM Search output view showing formatted JSON output and token budget controls](docs/screenshots/output-view.png)
 
 ## Features
 
@@ -100,6 +111,8 @@ LLMSearchDev.asReadableUrl(input)
 ## Project Structure
 
 ```text
+├── docs/
+│   └── screenshots/    # README screenshots
 ├── index.html          # Studio HTML shell, Privacy dialog, and About modal
 ├── netlify.toml        # Static Netlify build and security headers
 ├── server.mjs          # Standalone static Node.js server for ./dist
