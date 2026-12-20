@@ -434,12 +434,6 @@ Back to top
     noCache: readStored('noCache') === 'true',
     apiKey: storedKey.key,
     rememberKey: storedKey.remember,
-    serverDemo: {
-      checked: false,
-      hasServerKey: true,
-      remaining: 5,
-      totalAllowed: 5,
-    },
     splitPercent: clampSplit(parseFloat(readStored('splitPercent'))),
     cleanup: readStored('cleanup') !== 'false', // on unless turned off
 
@@ -1870,73 +1864,6 @@ Back to top
     return parseSearchResponse(body, query);
   }
 
-  // Query through the site proxy (/api/llm-search) using the server's shared key (5 free searches / day)
-  async function executeDemoSearch(query, options = {}, signal) {
-    const payload = {
-      query: options.url ? undefined : query,
-      url: options.url || undefined,
-      sites: options.sites || [],
-      site: (options.sites || []).join(','),
-      noCache: Boolean(options.noCache),
-      quick: Boolean(options.quick),
-    };
-    let response;
-    try {
-      response = await fetch('/api/llm-search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal,
-      });
-    } catch (err) {
-      if (err && err.name === 'AbortError') throw err;
-      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      throw new SearchError(
-        'network',
-        offline
-          ? 'Your device appears to be offline. Reconnect and try again.'
-          : "The search request didn't complete. Check your connection or try again in a moment."
-      );
-    }
-    const data = await response.json().catch(() => null);
-    if (!response.ok) {
-      if (response.status === 429) {
-        state.serverDemo.remaining = 0;
-        updateKeyStatus();
-        throw new SearchError(
-          'rate_limit',
-          data?.error || 'Daily free search limit reached (5/5). Add your personal Jina API key below for unlimited searches.',
-          { status: 429 }
-        );
-      }
-      throw new SearchError('server', data?.error || `Search failed with status ${response.status}.`, { status: response.status });
-    }
-    if (typeof data?.remaining === 'number') {
-      state.serverDemo.remaining = data.remaining;
-      updateKeyStatus();
-    }
-    return parseSearchResponse(data?.result || '', options.url || query);
-  }
-
-  // Fetch remaining free demo quota from the server
-  async function fetchServerDemoQuota() {
-    try {
-      const res = await fetch('/api/llm-search');
-      if (res.ok) {
-        const data = await res.json();
-        state.serverDemo = {
-          checked: true,
-          hasServerKey: Boolean(data.hasServerKey),
-          remaining: typeof data.remaining === 'number' ? data.remaining : 0,
-          totalAllowed: typeof data.totalAllowed === 'number' ? data.totalAllowed : 5,
-        };
-        updateKeyStatus();
-      }
-    } catch (e) {
-      // non-blocking fallback
-    }
-  }
-
   // The page address goes in a POST body, so addresses containing # or & arrive intact.
   async function executeRead(pageUrl, options, signal) {
     const headers = { Accept: 'application/json', 'Content-Type': 'application/json', ...authHeaders(options.apiKey) };
@@ -1958,26 +1885,16 @@ Back to top
     const query = state.query.trim();
     const pageUrl = asReadableUrl(query);
     const hasPersonalKey = Boolean(state.apiKey.trim());
-    const canUseDemo = !state.serverDemo.checked || (state.serverDemo.hasServerKey && state.serverDemo.remaining > 0);
+
+    if (!hasPersonalKey) {
+      return { kind: 'needs_key', query };
+    }
 
     if (pageUrl) {
-      return { kind: 'read', query, pageUrl, useDemo: !hasPersonalKey && canUseDemo };
+      return { kind: 'read', query, pageUrl };
     }
 
-    if (hasPersonalKey) {
-      return { kind: state.quickSearch ? 'quick' : 'search', query, useDemo: false };
-    }
-
-    // Try server demo searches if remaining > 0 (or if not checked yet and no personal key)
-    if (canUseDemo) {
-      return { kind: state.quickSearch ? 'quick' : 'search', query, useDemo: true };
-    }
-
-    if (findSampleByQuery(query)) {
-      return { kind: 'sample', query };
-    }
-
-    return { kind: 'needs_key', query };
+    return { kind: state.quickSearch ? 'quick' : 'search', query };
   }
 
   const LOADING_COPY = {
@@ -1995,15 +1912,8 @@ Back to top
       el.inputQuery.focus();
       return;
     }
-    if (action.kind === 'sample') {
-      loadSample(findSampleByQuery(action.query).id);
-      return;
-    }
     if (action.kind === 'needs_key') {
-      const msg = (state.serverDemo.hasServerKey && state.serverDemo.remaining === 0)
-        ? "Daily free limit reached (5/5). Add your personal Jina API key below for unlimited searches, or paste a web address to read single pages."
-        : 'Searching needs a Jina API key. Add one below, paste a web address to read a single page without one, or open an illustrative sample.';
-      showError(new SearchError('no_key', msg));
+      showError(new SearchError('no_key', 'Enter your personal Jina API key below to search the web or read pages. This app runs purely in your browser and does not include a built-in API key.'));
       toggleAdvanced(true);
       el.inputApiKey.focus();
       return;
@@ -2038,39 +1948,9 @@ Back to top
     try {
       let parsed;
       if (action.kind === 'read') {
-        if (action.useDemo) {
-          parsed = await executeDemoSearch(action.pageUrl, { url: action.pageUrl, noCache: state.noCache }, controller.signal);
-        } else {
-          try {
-            parsed = await executeRead(action.pageUrl, { apiKey, noCache: state.noCache }, controller.signal);
-          } catch (readErr) {
-            const canDemo = !state.serverDemo.checked || (state.serverDemo.hasServerKey && state.serverDemo.remaining > 0);
-            if (readErr && (readErr.kind === 'auth' || readErr.kind === 'blocked') && canDemo) {
-              console.warn('[LLM Search] Personal key not accepted for reader; falling back to free demo quota.', readErr);
-              purgeApiKey({ silent: true });
-              showToast('Personal key not accepted; continuing with free daily reader', 'info');
-              parsed = await executeDemoSearch(action.pageUrl, { url: action.pageUrl, noCache: state.noCache }, controller.signal);
-            } else {
-              throw readErr;
-            }
-          }
-        }
-      } else if (action.useDemo) {
-        parsed = await executeDemoSearch(action.query, { sites, noCache: state.noCache, quick: action.kind === 'quick' }, controller.signal);
+        parsed = await executeRead(action.pageUrl, { apiKey, noCache: state.noCache }, controller.signal);
       } else {
-        try {
-          parsed = await executeLiveSearch(action.query, { apiKey, sites, noCache: state.noCache, quick: action.kind === 'quick' }, controller.signal);
-        } catch (searchErr) {
-          const canDemo = !state.serverDemo.checked || (state.serverDemo.hasServerKey && state.serverDemo.remaining > 0);
-          if (searchErr && searchErr.kind === 'auth' && canDemo) {
-            console.warn('[LLM Search] Personal key not accepted; falling back to 5 free searches.', searchErr);
-            purgeApiKey({ silent: true });
-            showToast('Personal key not accepted; continuing with 5 free daily searches', 'info');
-            parsed = await executeDemoSearch(action.query, { sites, noCache: state.noCache, quick: action.kind === 'quick' }, controller.signal);
-          } else {
-            throw searchErr;
-          }
-        }
+        parsed = await executeLiveSearch(action.query, { apiKey, sites, noCache: state.noCache, quick: action.kind === 'quick' }, controller.signal);
       }
       if (requestId !== state.request.id) return;
       displayResult({
@@ -2186,13 +2066,9 @@ Back to top
     el.searchSpinner.classList.add('hidden');
     el.searchIcon.classList.remove('hidden');
     const action = currentAction();
-    const needsKeyLabel = (state.serverDemo.hasServerKey && state.serverDemo.remaining === 0)
-      ? 'Daily limit reached (add key)'
-      : 'Add a Jina key to search';
     const labels = {
       read: 'Read this page',
-      sample: 'Show sample results',
-      needs_key: needsKeyLabel,
+      needs_key: 'Enter API key to use',
       quick: 'Quick search',
       search: 'Search the web',
     };
@@ -2293,20 +2169,11 @@ Back to top
 
   async function fetchOnePage(source, controller, result) {
     try {
-      let parsed;
-      if (state.apiKey.trim()) {
-        try {
-          parsed = await executeRead(source.url, { apiKey: state.apiKey.trim(), noCache: state.noCache }, controller.signal);
-        } catch (readErr) {
-          if (readErr && (readErr.kind === 'auth' || readErr.kind === 'blocked')) {
-            parsed = await executeDemoSearch(source.url, { url: source.url, noCache: state.noCache }, controller.signal);
-          } else {
-            throw readErr;
-          }
-        }
-      } else {
-        parsed = await executeDemoSearch(source.url, { url: source.url, noCache: state.noCache }, controller.signal);
+      const apiKey = state.apiKey.trim();
+      if (!apiKey) {
+        throw new SearchError('no_key', 'Enter your personal Jina API key to fetch full page content.');
       }
+      const parsed = await executeRead(source.url, { apiKey, noCache: state.noCache }, controller.signal);
       if (state.result !== result) return;
       const page = parsed.sources[0] || { content: '' };
       source.content = page.content || '';
@@ -2784,13 +2651,6 @@ Back to top
         actions.push(makeActionLink('Get a free key', JINA_KEY_URL));
         break;
       case 'auth':
-        if (!state.serverDemo.checked || (state.serverDemo.hasServerKey && state.serverDemo.remaining > 0)) {
-          actions.push(makeActionButton('Use 5 free searches', () => {
-            purgeApiKey({ silent: true });
-            clearError();
-            handleSearch();
-          }));
-        }
         actions.push(makeActionButton('Check API key', focusKeyField));
         actions.push(makeActionButton('Remove key', () => {
           purgeApiKey();
@@ -3224,22 +3084,12 @@ Back to top
 
     if (hasKey) {
       el.quotaBadge.className = 'quota-pill pill-blue';
-      el.quotaBadge.title = 'Using personal key. Click to switch back to 5 free daily searches.';
+      el.quotaBadge.title = 'Using your personal Jina API key. Click to remove it.';
       el.quotaText.textContent = state.rememberKey ? 'Personal key (saved)' : 'Personal key (session)';
-    } else if (state.serverDemo.hasServerKey || !state.serverDemo.checked) {
-      if (state.serverDemo.remaining > 0) {
-        el.quotaBadge.className = 'quota-pill';
-        el.quotaBadge.title = '5 free daily searches provided. Enter a personal key for unlimited.';
-        el.quotaText.textContent = `${state.serverDemo.remaining} free ${state.serverDemo.remaining === 1 ? 'search' : 'searches'} today`;
-      } else {
-        el.quotaBadge.className = 'quota-pill pill-amber';
-        el.quotaBadge.title = 'Daily free limit reached (0/5). Enter a personal key below for unlimited searches.';
-        el.quotaText.textContent = 'Daily free limit reached (0/5)';
-      }
     } else {
-      el.quotaBadge.className = 'quota-pill pill-dim';
-      el.quotaBadge.title = 'Add an API key to search';
-      el.quotaText.textContent = 'Samples only (no key)';
+      el.quotaBadge.className = 'quota-pill pill-amber';
+      el.quotaBadge.title = 'Click to enter your personal Jina API key.';
+      el.quotaText.textContent = 'API key required';
     }
 
     updateSearchButton();
@@ -3475,7 +3325,8 @@ Back to top
       if (state.apiKey.trim()) {
         purgeApiKey();
         clearError();
-        showToast('Switched to 5 free daily searches');
+      } else {
+        focusKeyField();
       }
     });
 
@@ -3693,7 +3544,9 @@ Back to top
     setupEventListeners();
     applyLayout();
     updateKeyStatus();
-    fetchServerDemoQuota();
+    if (!state.apiKey.trim()) {
+      toggleAdvanced(true);
+    }
     updateStatsDisplay();
     updateFindUi();
   }

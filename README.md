@@ -1,16 +1,17 @@
 # Jina AI LLM Search
 
-A standalone, self-contained TypeScript studio for live web search and webpage reading formatted specifically for LLMs and AI agents via Jina AI's Search (`https://s.jina.ai`) and Reader (`https://r.jina.ai`) APIs.
+A standalone, 100% client-side TypeScript studio for live web search and webpage reading formatted specifically for LLMs and AI agents via Jina AI's Search (`https://s.jina.ai`) and Reader (`https://r.jina.ai`) APIs.
 
-It works either **directly from the browser** using a personal Jina API key, or through an included **`/api/llm-search` proxy** backed by a server-side `JINA_API_KEY` with per-IP daily quota enforcement for shared demo access.
+**Bring Your Own Key (BYOK)**: There is no backend server, no proxy, and no built-in or shared API key anywhere in this project. Every user must enter their personal Jina API key in the frontend UI, and requests go directly from the browser to Jina AI over HTTPS.
 
 ## Features
 
+- **Bring-Your-Own-Key Security** — Search and page-reading requests strictly require the user's personal Jina API key entered in the browser. Keys are optionally persisted in browser storage (`session` by default, or saved locally if toggled) and never leave the user's browser except directly to Jina AI.
 - **Dual API Mode (Search & Reader)** — Query live web results via `s.jina.ai` (with optional multi-site filters, cache bypass, and quick/no-content mode) or fetch full readable markdown for specific URLs via `r.jina.ai`.
 - **Source Curation & Boilerplate Cleanup** — Toggle individual sources on/off and run a deterministic, line-based, **code-fence-aware** cleanup pipeline that removes clutter without touching fenced ```` ``` ```` or `~~~` blocks.
 - **Token-Budgeted Output Builder** — Compile included sources into **Markdown** (`.md`), **XML tags** (`.txt` — unescaped for LLM readability), or **JSON** (`.json`), with configurable total token budgets (`4k`–`1M`), per-source token caps (`250`–`8k` or unlimited), heading demotion, and paragraph/line/word-boundary truncation that safely closes any open code fences.
 - **Prompt Instruction Presets** — Optionally append grounding instructions (`Answer with citations`, `Quote first, then answer`, or `Summarise the sources`) bound to `{query}`.
-- **Local-First History & Samples** — Persist up to 50 unpinned searches in IndexedDB (`llm-search` database, `history` store) and explore built-in illustrative samples (MCP, Core Web Vitals, Rust-to-Wasm) without needing an API key.
+- **Local-First History & Offline Samples** — Persist up to 50 unpinned searches in IndexedDB (`llm-search` database, `history` store) and preview built-in illustrative samples (MCP, Core Web Vitals, Rust-to-Wasm) offline.
 - **Find in Results & Export** — Debounced search across Sources and Output views (up to 1,000 matches), copy to clipboard, and download formatted output directly.
 - **Self-Contained & Sanitized Rendering** — `marked` and `dompurify` are bundled locally via Vite (`src/globals.ts`) with no external CDN script dependencies.
 
@@ -18,24 +19,13 @@ It works either **directly from the browser** using a personal Jina API key, or 
 
 ```mermaid
 flowchart LR
-    UI["Studio UI (src/app.ts)"] -->|"Personal API key (direct)"| Jina["Jina AI APIs\ns.jina.ai / r.jina.ai"]
-    UI -->|"Shared demo key (proxy)"| Proxy["/api/llm-search\n(llm-search-proxy.ts)"]
-    Proxy -->|"Bearer token + headers"| Jina
+    User["User (personal Jina API key)"] --> UI["Studio UI (src/app.ts)"]
+    UI -->|"HTTPS + Bearer token (direct)"| Jina["Jina AI APIs\ns.jina.ai / r.jina.ai"]
     Jina -->|"JSON / text"| Parse["Parse -> Source[]"]
     Parse --> Clean["Optional Cleanup Pipeline\n(code-fence aware)"]
     Clean --> Build["Output Builder\n(MD / XML / JSON + token cap)"]
     Build --> Out["Preview / Find / Copy / Export"]
 ```
-
-### Request Routing Across Environments
-
-The same Web-standard `handleLlmSearchRequest(req, env)` handler in [`netlify/lib/llm-search-proxy.ts`](netlify/lib/llm-search-proxy.ts) powers all three runtime targets:
-
-| Environment | Adapter | Static Assets |
-| --- | --- | --- |
-| **Vite dev / preview** | `llmSearchProxyPlugin` in [`vite.config.ts`](vite.config.ts) | Served by Vite |
-| **Netlify production** | [`netlify/functions/llm-search.mts`](netlify/functions/llm-search.mts) (bundled with `esbuild`) | `dist/` |
-| **Standalone Node.js** | [`server.mjs`](server.mjs) (uses `tsx/esm/api` to load the `.ts` handler) | `dist/` |
 
 ## Cleanup Pipeline & Output Builder
 
@@ -54,60 +44,6 @@ Applied strictly outside fenced code blocks (```` ``` ```` and `~~~`):
   - Budgets: `4,000`, `8,000`, `16,000`, `32,000`, `64,000`, `128,000`, `200,000`, `1,000,000`
   - Per-source caps: unlimited (`0`), `250`, `500`, `1,000`, `2,000`, `4,000`, `8,000`
 
-## `/api/llm-search` API Reference
-
-### `GET /api/llm-search`
-Returns whether a server-side key is configured and the caller's remaining daily shared-key quota.
-
-```json
-{
-  "hasServerKey": true,
-  "used": 1,
-  "remaining": 4,
-  "totalAllowed": 5
-}
-```
-
-### `POST /api/llm-search`
-Proxies either a **Search** (`query`) or **Reader** (`url`) request to Jina AI.
-
-**Request Body**
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `query` | `string` | Either `query` or `url` | Search query forwarded to `https://s.jina.ai/{query}` |
-| `url` | `string` | Either `query` or `url` | Target URL forwarded to `https://r.jina.ai/` |
-| `sites` | `string[]` | No | Appends `?site=...` query parameters to Jina Search |
-| `site` | `string` | No | Comma-separated fallback for `sites` |
-| `noCache` | `boolean` | No | Sets `X-No-Cache: true` on upstream request |
-| `quick` | `boolean` | No | Sets `X-Respond-With: no-content` on Jina Search |
-| `apiKey` | `string` | No | User's personal Jina key; bypasses shared-key daily quota |
-
-**Response Body**
-
-```json
-{
-  "result": "{ ...raw Jina JSON/text payload... }",
-  "remaining": 4,
-  "totalAllowed": 5
-}
-```
-
-When `apiKey` is supplied by the caller, `remaining` is `null` (unlimited).
-
-**Status Codes**
-
-| Status | Meaning |
-| --- | --- |
-| `200` | Success |
-| `400` | Invalid JSON body or missing both `query` and `url` |
-| `405` | HTTP method other than `GET` or `POST` |
-| `429` | Daily shared-key limit reached for caller IP |
-| `502` | Upstream fetch failure to Jina AI |
-| `503` | No user `apiKey` provided and no server-side key configured |
-
-> **Quota Implementation Note**: Visitor IPs are read from `x-nf-client-connection-ip`, `x-forwarded-for`, or `x-real-ip` and hashed with HMAC-SHA256 (`slice(0, 24)`) before being stored in an in-memory `Map` keyed by UTC date (`YYYY-MM-DD`). Counters reset at UTC midnight and are per-instance (ephemeral across serverless cold starts or server restarts).
-
 ## Getting Started
 
 ```bash
@@ -115,50 +51,38 @@ npm install
 npm run dev
 ```
 
-The dev server starts at `http://localhost:5173` with `/api/llm-search` middleware enabled.
-
-### Environment Variables
-
-Copy `.env.example` to `.env` if you want to enable shared demo searches:
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `JINA_API_KEY` | — | Server-side Jina AI API key (also falls back to `VITE_JINA_API_KEY`, `JINA_AI_API_KEY`, `JINA_KEY`, `JINA_TOKEN`, or `JINA_READER_API_KEY`) |
-| `LLM_SEARCH_DAILY_LIMIT` | `5` | Daily shared-key request limit per visitor IP |
-| `PORT` | `8765` | Port used by standalone `server.mjs` |
-
-Without `JINA_API_KEY`, the studio remains fully usable with a personal Jina API key entered directly in the UI.
+Open `http://localhost:5173` and enter your Jina API key (from https://jina.ai/api-dashboard) in the **Search options and API key** panel to start searching or reading pages.
 
 ### NPM Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start Vite dev server with local `/api/llm-search` middleware |
+| `npm run dev` | Start Vite dev server |
 | `npm run build` | Type-check (`tsc --noEmit`) and build static assets into `dist/` |
-| `npm run preview` | Preview the production build with local `/api/llm-search` middleware |
-| `npm start` | Run the standalone Node production server (`server.mjs`) |
+| `npm run preview` | Preview the production build locally |
+| `npm start` | Serve `./dist` with the standalone static Node server (`server.mjs`) |
 | `npm run typecheck` | Run TypeScript strict type-checking |
 
 ## Deployment
 
-### Netlify
-Connect this repository to Netlify. [`netlify.toml`](netlify.toml) builds `dist/`, deploys `netlify/functions/llm-search.mts` at `/api/llm-search` using `esbuild`, and applies security response headers (`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`).
+This project builds to purely static files in `dist/` with no serverless functions or environment variables required.
 
-Optionally configure `JINA_API_KEY` and `LLM_SEARCH_DAILY_LIMIT` in Netlify environment variables for shared demo access.
+### Netlify
+Connect this repository to Netlify. [`netlify.toml`](netlify.toml) builds `dist/` and applies security response headers (`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`).
 
 ### Standalone Node.js
 ```bash
 npm install
 npm run build
-JINA_API_KEY=your_key PORT=8765 npm start
+PORT=8765 npm start
 ```
 
 ## Security & Privacy
 
-- **Sanitized Markdown rendering** — `marked` output is sanitized with `DOMPurify`, both bundled locally.
-- **No third-party CDN scripts** — All runtime libraries ship inside the Vite bundle.
-- **No raw IP persistence** — Proxy rate-limiting keys use a truncated HMAC-SHA256 hash of the client IP.
-- **Browser storage** — Personal API keys and search history (`llm-search:*` / IndexedDB `llm-search`) stay local to the user's browser; when using direct mode, requests go straight to Jina AI.
+- **Zero server-side keys** — No API keys, `.env` files, or backend proxies exist in this repository.
+- **Direct browser-to-Jina requests** — Queries, target URLs, and the user's API key go straight from the browser to `https://s.jina.ai` / `https://r.jina.ai` over HTTPS.
+- **Sanitized Markdown rendering** — `marked` output is sanitized with `DOMPurify`, both bundled locally (no third-party CDN scripts; web fonts `Inter` and `JetBrains Mono` are loaded from Google Fonts).
+- **Local browser storage** — API keys and search history (`llm-search:*` / IndexedDB `llm-search`) stay local to the user's browser.
 
 ## Developer Console Helpers
 
@@ -176,19 +100,16 @@ LLMSearchDev.asReadableUrl(input)
 ## Project Structure
 
 ```text
-├── index.html                        # Studio HTML shell and About modal
-├── netlify.toml                      # Netlify build, function bundler, and security headers
-├── netlify/
-│   ├── functions/llm-search.mts      # Netlify Function exposing /api/llm-search
-│   └── lib/llm-search-proxy.ts       # Shared proxy handler with HMAC-based daily IP quota
-├── server.mjs                        # Standalone Node.js production server
-├── vite.config.ts                    # Vite config + /api/llm-search dev/preview middleware
-├── tsconfig.json                     # Strict TypeScript config (ES2022, bundler resolution)
+├── index.html          # Studio HTML shell, Privacy dialog, and About modal
+├── netlify.toml        # Static Netlify build and security headers
+├── server.mjs          # Standalone static Node.js server for ./dist
+├── vite.config.ts      # Vite dev/build config
+├── tsconfig.json       # Strict TypeScript config (ES2022, bundler resolution)
 └── src/
-    ├── main.ts                       # Entry point and About dialog wiring
-    ├── globals.ts                    # Local marked & DOMPurify bindings
-    ├── types.ts                      # Global Window declarations
-    ├── app.ts                        # Core studio engine, cleanup, output builder, Jina client
-    ├── styles.css                    # Dark studio stylesheet
-    └── vite-env.d.ts                 # Vite client type definitions
+    ├── main.ts         # Entry point and About dialog wiring
+    ├── globals.ts      # Local marked & DOMPurify bindings
+    ├── types.ts        # Global Window declarations
+    ├── app.ts          # Core studio engine, cleanup, output builder, Jina client
+    ├── styles.css      # Dark studio stylesheet
+    └── vite-env.d.ts   # Vite client type definitions
 ```

@@ -142,7 +142,7 @@
                 <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </svg>
-                <span id="quota-text">5 free searches today</span>
+                <span id="quota-text">API key required</span>
               </div>
             </div>
 
@@ -594,7 +594,7 @@
           <div class="modal-section">
             <h3 class="modal-sec-title">Jina API keys</h3>
             <p class="modal-sec-text">
-              Searching uses Jina's search API. You can try it out with 5 free searches per day included on this site, or enter your personal Jina API key for unlimited searches. Reading a single page doesn't need a key. Check <a href="https://jina.ai/api-dashboard" target="_blank" rel="noopener noreferrer" class="link-external">jina.ai</a> for keys and terms. The samples work offline and use no tokens.
+              This app runs purely in your browser and requires your personal Jina API key — there is no backend server, proxy, or built-in key. You can get a key from <a href="https://jina.ai/api-dashboard" target="_blank" rel="noopener noreferrer" class="link-external">jina.ai</a>. Your key is sent straight from your browser to Jina over HTTPS and stored only locally if you choose to remember it.
             </p>
           </div>
 
@@ -702,7 +702,7 @@
           <h3>Capabilities</h3>
           <table class="about-table">
             <tbody>
-              <tr><th scope="row">Search &amp; Reader API</th><td>Jina Search (<code>https://s.jina.ai</code>) and Jina Reader (<code>https://r.jina.ai</code>), either directly with your personal key or via the optional <code>/api/llm-search</code> server proxy</td></tr>
+              <tr><th scope="row">Search &amp; Reader API</th><td>Jina Search (<code>https://s.jina.ai</code>) and Jina Reader (<code>https://r.jina.ai</code>), called directly from your browser using your own API key</td></tr>
               <tr><th scope="row">Output formats</th><td>Markdown, XML context tags, and structured JSON with customisable instruction headers</td></tr>
               <tr><th scope="row">Context curation</th><td>Per-source include/exclude toggles, per-source character/token limits, regex boilerplate cleanup and live token budget tracking</td></tr>
               <tr><th scope="row">Security &amp; privacy</th><td><code>marked</code> and <code>DOMPurify</code> bundled locally; zero telemetry; optional personal API key stored only in your browser</td></tr>

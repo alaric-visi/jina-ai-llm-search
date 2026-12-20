@@ -1,6 +1,7 @@
 /**
- * Standalone production Node server for Jina AI LLM Search.
- * Serves built static assets from ./dist and handles GET/POST /api/llm-search.
+ * Standalone static Node server for Jina AI LLM Search.
+ * Serves built static assets from ./dist. All Jina AI requests run directly
+ * from the browser using the user's own API key.
  *
  * Usage:
  *   npm run build
@@ -10,11 +11,6 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { register } from 'tsx/esm/api';
-
-register();
-
-const { handleLlmSearchRequest } = await import('./netlify/lib/llm-search-proxy.ts');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, 'dist');
@@ -31,44 +27,9 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
 };
 
-async function readBody(req) {
-  if (req.method === 'GET' || req.method === 'HEAD') return undefined;
-  const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
-  }
-  return Buffer.concat(chunks).toString('utf8');
-}
-
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => {
   const url = req.url || '/';
   const pathname = url.split('?')[0] || '/';
-
-  if (pathname === '/api/llm-search') {
-    try {
-      const headers = new Headers();
-      for (const [k, v] of Object.entries(req.headers)) {
-        if (typeof v === 'string') headers.set(k, v);
-        else if (Array.isArray(v)) headers.set(k, v.join(', '));
-      }
-      const body = await readBody(req);
-      const host = req.headers.host || `localhost:${PORT}`;
-      const webReq = new Request(`http://${host}${url}`, {
-        method: req.method || 'GET',
-        headers,
-        body,
-      });
-      const webRes = await handleLlmSearchRequest(webReq, process.env);
-      res.statusCode = webRes.status;
-      webRes.headers.forEach((val, key) => res.setHeader(key, val));
-      res.end(await webRes.text());
-    } catch (err) {
-      res.statusCode = 500;
-      res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ error: err instanceof Error ? err.message : 'Internal server error' }));
-    }
-    return;
-  }
 
   let filePath = path.join(DIST_DIR, pathname === '/' ? 'index.html' : pathname);
   if (!filePath.startsWith(DIST_DIR)) {
