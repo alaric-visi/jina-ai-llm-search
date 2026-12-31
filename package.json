@@ -3,24 +3,30 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Standalone TypeScript studio for live web search and page reading formatted for LLMs and AI agents via Jina AI.",
+  "description": "Bring-your-own-key studio that turns Jina AI web searches and pages into clean, token-budgeted context for LLMs.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "start": "node server.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "browserslist": [
     "defaults"
   ],
   "dependencies": {
+    "@fontsource-variable/host-grotesk": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.2",
     "dompurify": "^3.2.4",
     "marked": "^15.0.7"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^22.20.8",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.3.0",
     "typescript": "^5.7.2",
-    "vite": "^6.0.7"
+    "vite": "^6.0.7",
+    "vitest": "^5.1.2"
   }
 }

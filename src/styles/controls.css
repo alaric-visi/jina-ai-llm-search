@@ -1,0 +1,622 @@
+/* Buttons, fields, chips, menus, dialogs and the toast. */
+@layer components {
+  .icon {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* --- Buttons --- */
+  .btn {
+    text-decoration: none;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 6px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--fill-2);
+    border-color: var(--border-strong);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+  }
+
+  .btn[aria-pressed="true"] {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  .btn-xs {
+    min-height: 30px;
+    padding: 3px 12px;
+    font-size: var(--fs-sm);
+  }
+
+  .btn-lg {
+    min-height: 50px;
+    padding: 12px 22px;
+    font-size: 16px;
+  }
+
+  .btn-block {
+    width: 100%;
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+  }
+
+  .btn-icon {
+    width: 36px;
+    padding: 0;
+  }
+
+  .btn-primary {
+    border-color: transparent;
+    background: var(--action);
+    color: var(--on-action);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--action-hover);
+  }
+
+  /* While a fetch is in flight the same button stops it */
+  .btn-primary.is-cancel,
+  .btn-primary.is-cancel:hover:not(:disabled) {
+    border-color: var(--border-control);
+    background: transparent;
+    color: var(--text);
+  }
+
+  .link-button {
+    padding: 2px 0;
+    border: none;
+    background: none;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-line);
+    text-underline-offset: 3px;
+  }
+
+  .link-button:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .icon-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: var(--fill-1);
+    color: var(--text-muted);
+  }
+
+  .icon-button:hover {
+    background: var(--fill-2);
+    color: var(--text);
+  }
+
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--radius-full);
+    background: var(--fill-2);
+  }
+
+  .segment {
+    min-height: 26px;
+    padding: 2px 12px;
+    border: none;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .segment:hover {
+    color: var(--text);
+  }
+
+  .segment[aria-pressed="true"] {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* --- Fields --- */
+  .field,
+  .select-input {
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+
+  .field {
+    width: 100%;
+  }
+
+  .field:hover,
+  .select-input:hover {
+    border-color: var(--text);
+  }
+
+  .field::placeholder {
+    color: var(--text-dim);
+    opacity: 1;
+  }
+
+  .select-input {
+    cursor: pointer;
+  }
+
+  .checkbox {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-content: center;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-xs);
+    background: var(--surface-2);
+    cursor: pointer;
+  }
+
+  .checkbox:checked {
+    background: var(--action);
+    border-color: var(--action);
+  }
+
+  .checkbox:checked::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    margin-top: -2px;
+    border: solid var(--on-action);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .checkbox:disabled {
+    opacity: 0.45;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* The text box takes whatever height is left */
+  .field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .field-title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .field-label,
+  .field-note {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .field-problem {
+    color: var(--poor);
+    font-size: var(--fs-sm);
+  }
+
+  .link-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+  }
+
+  .link-row:has(.link-button) {
+    gap: var(--space-5);
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* --- Dialogs --- */
+  .app-dialog {
+    flex-direction: column;
+    width: min(620px, calc(100vw - 32px));
+    max-height: min(86dvh, 860px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .app-dialog[open] {
+    display: flex;
+  }
+
+  .app-dialog::backdrop {
+    background: rgba(33, 32, 30, 0.5);
+  }
+
+  .dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-6) var(--space-4);
+  }
+
+  .dialog-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  .dialog-body {
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6) var(--space-6);
+  }
+
+  .prose {
+    gap: 6px;
+  }
+
+  .prose h3 {
+    margin-top: var(--space-4);
+    font-size: var(--fs-md);
+  }
+
+  .prose h3:first-child {
+    margin-top: 0;
+  }
+
+  .prose p {
+    color: var(--text-muted);
+    font-size: var(--fs-md);
+    line-height: 1.6;
+  }
+
+  .prose .btn {
+    align-self: flex-start;
+    margin-top: var(--space-2);
+  }
+
+  .count {
+    color: var(--text-dim);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .is-danger {
+    border-color: var(--poor-border);
+    background: var(--poor-bg);
+    color: var(--poor);
+  }
+
+  textarea.field {
+    display: block;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  .field-large {
+    padding: 13px 14px;
+    font-size: 16px;
+  }
+
+  .field-compact {
+    width: clamp(110px, 10vw, 180px);
+    min-height: 32px;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: var(--fs-sm);
+  }
+
+  .field-with-button {
+    position: relative;
+  }
+
+  .field-with-button .field {
+    padding-right: 76px;
+  }
+
+  .field-with-button .btn {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    translate: 0 -50%;
+  }
+
+  .field-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .field-pair .select-input {
+    width: 100%;
+  }
+
+  fieldset {
+    min-width: 0;
+    padding: 0;
+    border: none;
+  }
+
+  legend {
+    margin-bottom: 10px;
+    padding: 0;
+  }
+
+  input[type="radio"] {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--action);
+  }
+
+  /* A checkbox whose label has an explanation under it */
+  .check-row-tall {
+    align-items: start;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .check-row-tall small {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+  }
+
+  /* An error beside what caused it */
+  .notice {
+    display: grid;
+    gap: var(--space-2);
+    padding: 14px 18px;
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius-md);
+    background: var(--warn-bg);
+    overflow-wrap: anywhere;
+  }
+
+  .notice-title {
+    color: var(--warn);
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .truncate {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .settings {
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .settings:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .settings > summary {
+    font-family: var(--font-display);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .settings[open] > summary {
+    color: var(--accent-text);
+  }
+
+  .settings-body {
+    display: grid;
+    gap: var(--space-5);
+    padding-top: var(--space-4);
+  }
+
+  /* --- History drawer --- */
+  .drawer {
+    width: min(420px, 100vw);
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: none;
+    background: var(--surface-1);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .drawer::backdrop {
+    background: rgba(33, 32, 30, 0.4);
+  }
+
+  .drawer-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .drawer-search,
+  .drawer-footer {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0 var(--space-6) var(--space-4);
+  }
+
+  .drawer-footer {
+    justify-items: start;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  .drawer-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 var(--space-6) var(--space-4);
+  }
+
+  .history-item {
+    display: flex;
+    align-items: start;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .history-item[aria-current] {
+    box-shadow: inset 0 0 0 1px var(--accent-line);
+  }
+
+  .history-open {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .history-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+
+  .history-open:hover .history-title {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-line);
+    text-underline-offset: 3px;
+  }
+
+  .history-meta {
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+  }
+
+  .history-actions {
+    display: grid;
+    justify-items: end;
+    gap: var(--space-2);
+  }
+
+  .history-actions .icon-button {
+    order: -1;
+    width: 26px;
+    height: 26px;
+  }
+
+  /* --- Toast: a manual popover, so it shows above dialogs --- */
+  .toast {
+    inset: auto var(--space-6) var(--space-6) auto;
+    max-width: min(420px, calc(100vw - 32px));
+    margin: 0;
+    padding: 11px 16px;
+    border: none;
+    border-left: 3px solid var(--signal);
+    border-radius: var(--radius-sm);
+    background: var(--surface-ink);
+    color: var(--text-inverse);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .toast[data-tone="error"] {
+    background: var(--poor);
+    border-left-color: var(--text-inverse);
+  }
+
+  .noscript {
+    padding: var(--space-8);
+  }
+
+  @media (max-width: 900px) {
+    .toast {
+      inset: auto var(--space-4) calc(var(--view-bar-h) + var(--space-4)) auto;
+    }
+  }
+}
+
+@layer utilities {
+  /* Below this the header keeps the icons; the words stay for screen readers */
+  @media (max-width: 560px) {
+    .btn-label,
+    .brand-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}

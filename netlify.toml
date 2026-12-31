@@ -2,9 +2,10 @@
   command = "npm run build"
   publish = "dist"
 
+# The page can only connect to Jina, so a key can't be sent anywhere else. Keep in step with server.mjs.
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "SAMEORIGIN"
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src https://s.jina.ai https://r.jina.ai; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
+    Referrer-Policy = "no-referrer"

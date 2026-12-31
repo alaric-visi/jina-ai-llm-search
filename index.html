@@ -2,727 +2,308 @@
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jina AI LLM Search — Live Web Search for AI Agents &amp; Reasoning</title>
-    <meta
-      name="description"
-      content="Perform live web search formatted specifically for LLM reasoning and agent consumption, with rich Markdown/XML/JSON output, source citations and token budgeting."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f6f5f3" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Jina AI LLM Search</title>
+    <meta name="description" content="Search the web with your own Jina AI key and get clean, numbered sources that fit your model’s token budget, as Markdown, XML tags or JSON." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%2321201e' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='9.5' cy='9.5' r='6.5'/%3E%3Cpath stroke='%23e8622c' d='m14.5 14.5 5 5'/%3E%3C/svg%3E" />
   </head>
   <body>
+  <!-- Icon sprite: <svg class="icon"><use href="#i-name"/></svg> -->
+  <svg hidden>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8M16 7l3 3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-page" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 22 22"><circle cx="9.5" cy="9.5" r="6.5"/><path class="brand-signal" d="m14.5 14.5 5 5"/></symbol>
+  </svg>
 
-  <div class="app-container" id="app">
-    <!-- Ambient Background Lighting -->
-    <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
-    <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+  <noscript><p class="noscript">LLM Search runs entirely in your browser and needs JavaScript.</p></noscript>
 
-    <!-- Screen-reader announcements (kept in the DOM permanently so updates are always read out) -->
-    <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
-
-    <!-- Header Navigation & Toolbar -->
-    <header class="app-header">
-      <div class="header-left">
-        <div class="title-group">
-          <div class="title-row">
-            <h1 class="app-title">LLM Search</h1>
-            <span class="badge-studio">Studio v2</span>
+  <!-- Key page: the only way in -->
+  <main class="gate" id="key-gate">
+    <header class="gate-header">
+      <p class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>Jina AI LLM Search</p>
+      <a class="btn" href="https://jina.ai/api-dashboard/key-manager" target="_blank" rel="noopener noreferrer">Get a Jina key</a>
+    </header>
+    <div class="gate-body">
+      <section>
+        <h1 class="gate-title">Web search, ready for <span class="underlined">your LLM</span></h1>
+        <p class="gate-text">Live results as clean, numbered sources. Keep the ones you want, fit them to a token budget, and copy them as Markdown, XML tags or JSON.</p>
+        <form class="gate-form" id="key-form" novalidate>
+          <label class="field-title" for="key-input">Your Jina API key</label>
+          <div class="field-with-button">
+            <input class="field" id="key-input" type="password" placeholder="jina_…" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="key-problem key-note" />
+            <button type="button" class="btn btn-ghost btn-xs" id="key-reveal">Show</button>
           </div>
-          <span class="header-subtitle" id="header-stats-text">
-            Live Web Search Formatted for LLMs & AI Agents
-          </span>
+          <p class="field-problem" id="key-problem" role="alert" hidden></p>
+          <label class="check-row"><input type="checkbox" class="checkbox" id="key-remember" />Remember my key on this device</label>
+          <div class="action-row">
+            <button type="submit" class="btn btn-primary btn-lg" id="key-submit">Check key and start</button>
+          </div>
+          <p class="field-note" id="key-note">A key is required. It is checked with one small request to <code>r.jina.ai</code>, only ever sent to Jina, and forgotten when you close this tab unless you choose to be remembered. Usage is billed to your Jina account.</p>
+          <div class="action-row" id="key-manage" hidden>
+            <button type="button" class="btn" id="key-keep">Keep current key</button>
+            <button type="button" class="btn" id="key-remove">Remove key and lock</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Illustration only -->
+      <div class="gate-stage" aria-hidden="true">
+        <div class="gate-card gate-card-sources">
+          <p class="gate-card-label">Sources</p>
+          <ul>
+            <li class="is-on"><span>Tidal power, explained</span><i></i></li>
+            <li class="is-on"><span>How turbines read a current</span><i></i></li>
+            <li><span>Ten coastal walks</span><i></i></li>
+            <li class="is-on"><span>Grid storage at sea</span><i></i></li>
+          </ul>
+        </div>
+        <div class="gate-card gate-card-text">
+          <p class="gate-card-label">Markdown</p>
+          <pre><b>## [1] Tidal power, explained</b>
+
+Tides turn twice a day, so
+output is <i>predictable</i> years
+ahead.
+
+<b>## [2] How turbines read…</b></pre>
+        </div>
+        <div class="gate-card gate-card-budget">
+          <p class="gate-card-label">Token budget</p>
+          <p class="stat-figure">12,480</p>
+          <p class="stat-note">39% of 32k</p>
+          <div class="meter"></div>
         </div>
       </div>
+    </div>
+  </main>
 
-      <!-- Center: View Mode Segmented Controls -->
-      <div class="header-center">
-        <div class="segmented-control" role="group" aria-label="Layout">
-          <button type="button" class="segment-btn active" data-view="split" id="btn-view-split" aria-pressed="true">
-            <svg aria-hidden="true" focusable="false" class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="12" y1="3" x2="12" y2="21"></line>
-            </svg>
-            <span>Split View</span>
-          </button>
-          <button type="button" class="segment-btn" data-view="input" id="btn-view-input" aria-pressed="false">
-            <svg aria-hidden="true" focusable="false" class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="9" y1="9" x2="15" y2="9"></line>
-              <line x1="9" y1="13" x2="15" y2="13"></line>
-              <line x1="9" y1="17" x2="13" y2="17"></line>
-            </svg>
-            <span>Query</span>
-          </button>
-          <button type="button" class="segment-btn" data-view="output" id="btn-view-output" aria-pressed="false">
-            <svg aria-hidden="true" focusable="false" class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-            </svg>
-            <span>Results</span>
-          </button>
-        </div>
+  <!-- Studio: hidden and inert until a key has been accepted -->
+  <div class="studio" id="studio" hidden inert>
+    <a class="skip-link" href="#panel-output">Skip to results</a>
+
+    <header class="app-header">
+      <h1 class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg><span class="brand-name">Jina AI LLM Search</span></h1>
+      <div class="view-switch" role="group" aria-label="View">
+        <button type="button" class="view-btn" data-panels="split" aria-pressed="true">Split view</button>
+        <button type="button" class="view-btn" data-panels="input" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>Query</button>
+        <button type="button" class="view-btn" data-panels="output" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-page"/></svg>Results</button>
       </div>
-
-      <!-- Right: Privacy trigger and status notifications -->
-      <div class="header-right">
-        <!-- Visual only; the same messages are read out through #sr-announcer -->
-        <div id="status-toast" class="status-toast hidden" aria-hidden="true">
-          <span class="status-dot"></span>
-          <span id="status-text">Ready</span>
-        </div>
-
-        <button type="button" class="btn-utility" id="btn-open-history" aria-haspopup="dialog">
-          <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polyline points="12 7 12 12 15.5 14"></polyline>
-          </svg>
-          <span>History</span>
-        </button>
-
-        <button type="button" class="btn-utility" id="btn-open-privacy" aria-haspopup="dialog">
-          <svg aria-hidden="true" focusable="false" class="icon icon-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-          <span>Privacy & key</span>
-        </button>
-
-        <button type="button" class="btn-utility" id="btn-about" title="About LLM Search">
-          <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-          <span>About</span>
-        </button>
-
-        <button type="button" class="btn-demo-pill" id="btn-try-demo" title="Load illustrative test data without an API key">
-          Try Demo
-        </button>
+      <div class="header-end">
+        <button type="button" class="btn btn-ghost" id="btn-history" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="btn-label">History</span></button>
+        <button type="button" class="btn" id="btn-key" title="Change or remove your Jina API key"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg><span class="btn-label">Jina key <span id="key-chip-label"></span></span></button>
+        <button type="button" class="btn btn-ghost btn-icon" id="btn-about" aria-haspopup="dialog" aria-label="About and privacy" title="About and privacy"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
       </div>
     </header>
 
-    <!-- Main Workspace Split Container -->
-    <main class="workspace-container" id="workspace">
-      <!-- LEFT PANEL: Query & Configuration -->
-      <section class="panel panel-left" id="panel-input" aria-labelledby="heading-query">
-        <div class="panel-toolbar">
-          <div class="toolbar-left">
-            <h2 class="panel-heading" id="heading-query">Search Query</h2>
-            <span class="char-count" id="query-char-count">0 chars</span>
-          </div>
-          <div class="toolbar-actions">
-            <button type="button" class="btn-tool" id="btn-paste" title="Paste query from clipboard">
-              <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-              </svg>
-              <span>Paste</span>
-            </button>
-            <div class="select-wrapper">
-              <!-- Options are generated from SAMPLES in app.js -->
-              <select id="select-samples" class="select-custom" aria-label="Open an illustrative sample">
-                <option value="" disabled selected>Samples</option>
-              </select>
-            </div>
-            <button type="button" class="btn-tool" id="btn-clear-query" title="Clear query text">
-              <span>Clear</span>
-            </button>
-          </div>
-        </div>
-
+    <main class="workspace" id="workspace" data-view="split">
+      <!-- Query -->
+      <section class="panel panel-input" id="panel-input" aria-label="Query">
         <div class="panel-body">
-          <!-- Search Input Section -->
-          <div class="input-card">
-            <div class="input-header">
-              <label for="input-query" class="input-label">Research Query or Topic</label>
-              <div class="quota-pill" id="quota-badge">
-                <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-                <span id="quota-text">API key required</span>
-              </div>
-            </div>
-
-            <div class="textarea-wrapper">
-              <svg aria-hidden="true" focusable="false" class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <textarea
-                id="input-query"
-                rows="4"
-                placeholder="Ask a question or name a topic, or paste a web address to read one page"
-                spellcheck="true"
-                aria-describedby="query-tip"
-              ></textarea>
-            </div>
-            <div class="input-tip">
-              <span id="query-tip">Press <kbd>Enter</kbd> to search, <kbd>Shift + Enter</kbd> for a new line. Paste a web address to read just that page.</span>
-              <button type="button" class="btn-text-link" id="btn-copy-link" title="Copy a link that fills in this query and site filter (never your API key)">Copy link</button>
-            </div>
-          </div>
-
-          <!-- Main CTA Search Button (becomes "Cancel search" while a search runs) -->
-          <div class="cta-row cta-stack">
-            <button type="button" class="btn-search-primary" id="btn-execute-search">
-              <span class="btn-spinner hidden" id="search-spinner" aria-hidden="true"></span>
-              <svg aria-hidden="true" focusable="false" class="btn-sparkle-icon" id="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4l-2.1 2.1m-8.6 8.6l-2.1 2.1m0-12.8l2.1 2.1m8.6 8.6l2.1 2.1"/>
-              </svg>
-              <span id="btn-search-text">Search the web</span>
-            </button>
-            <button type="button" class="btn-demo-secondary" id="btn-load-demo">
-              <svg aria-hidden="true" focusable="false" class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-              </svg>
-              <span>Load test data (no API key needed)</span>
-            </button>
-          </div>
-
-          <!-- Error / Notice Alert (sits above the options so it's seen first) -->
-          <div class="alert-box alert-error hidden" id="alert-error" role="alert">
-            <svg aria-hidden="true" focusable="false" class="icon icon-sm alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-            </svg>
-            <div class="alert-content">
-              <strong id="alert-error-title">Search failed</strong>
-              <p id="alert-error-message"></p>
-              <p class="alert-detail hidden" id="alert-error-detail"></p>
-              <div class="alert-actions" id="alert-error-actions">
-                <!-- Recovery actions are added per error type -->
+          <div class="field-group">
+            <label class="field-title" for="query">Question, topic or web address</label>
+            <textarea class="field field-large" id="query" rows="4" placeholder="Ask something, or paste a web address to read that page" aria-describedby="query-note"></textarea>
+            <div class="field-head">
+              <p class="field-note" id="query-note"><kbd>Enter</kbd> runs it, <kbd>Shift</kbd> <kbd>Enter</kbd> adds a line</p>
+              <div class="link-row">
+                <button type="button" class="link-button" id="btn-paste">Paste</button>
+                <button type="button" class="link-button" id="btn-copy-link" title="Copy a link that fills in this query and site filter, never your key">Copy link</button>
+                <button type="button" class="link-button" id="btn-clear-query">Clear</button>
               </div>
             </div>
           </div>
 
-          <!-- Advanced Parameters Accordion -->
-          <div class="accordion" id="accordion-advanced">
-            <button type="button" class="accordion-header" id="btn-toggle-advanced" aria-expanded="false" aria-controls="advanced-content">
-              <span class="accordion-title">
-                <svg aria-hidden="true" focusable="false" class="icon icon-sm text-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-                <span>Search options and API key</span>
-              </span>
-              <svg aria-hidden="true" focusable="false" class="accordion-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
+          <div class="notice" id="error" role="alert" hidden></div>
 
-            <div class="accordion-content hidden" id="advanced-content">
-              <!-- API Key Field -->
-              <div class="config-field">
-                <div class="field-label-row">
-                  <label for="input-api-key" class="field-label">
-                    <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5-3 3 1.5 1.5-4 4-2-2-3 3 5 5 3-3-2-2 4-4 1.5 1.5 3.5-3.5-1.5-1.5 3.5-3.5z"></path>
-                    </svg>
-                    <span>Jina API key</span>
-                  </label>
-                  <div class="field-actions">
-                    <button type="button" class="btn-text-danger hidden" id="btn-purge-key">
-                      Remove key
-                    </button>
-                    <a href="https://jina.ai/api-dashboard" target="_blank" rel="noopener noreferrer" class="link-external" id="link-get-key">
-                      <span>Get a free key</span>
-                      <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                        <polyline points="15 3 21 3 21 9"></polyline>
-                        <line x1="10" y1="14" x2="21" y2="3"></line>
-                      </svg>
-                    </a>
-                  </div>
+          <div>
+            <details class="settings">
+              <summary>Search options</summary>
+              <div class="settings-body">
+                <div class="field-group">
+                  <label class="field-label" for="site">Only search these sites</label>
+                  <input class="field" id="site" type="text" placeholder="arxiv.org, github.com" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="site-note" />
+                  <p class="field-note" id="site-note" role="status"></p>
                 </div>
-                <input
-                  type="password"
-                  id="input-api-key"
-                  placeholder="jina_…"
-                  autocomplete="off"
-                  spellcheck="false"
-                  aria-describedby="key-callout"
-                >
-                <label class="check-row" for="check-remember-key">
-                  <input type="checkbox" id="check-remember-key" aria-describedby="remember-hint">
-                  <span>Remember on this device</span>
-                </label>
-                <span class="field-hint" id="remember-hint">When off, the key is forgotten when you close this tab.</span>
-                <div class="key-callout" id="key-callout">
-                  <svg aria-hidden="true" focusable="false" class="icon icon-xs text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                  </svg>
-                  <span>Kept only in this browser and sent only to Jina (s.jina.ai). New keys come with free tokens for non-commercial use, and each search uses about 10,000 tokens or more. Check jina.ai for current pricing and terms.</span>
+                <label class="check-row check-row-tall"><input type="checkbox" class="checkbox" id="quick-search" /><span>Quick search<small>Titles and snippets only, much faster. Fetch the pages you want afterwards.</small></span></label>
+                <label class="check-row check-row-tall"><input type="checkbox" class="checkbox" id="no-cache" /><span>Skip Jina’s cache<small>Reads every page afresh, which is slower.</small></span></label>
+              </div>
+            </details>
+
+            <details class="settings" open>
+              <summary>What goes to your model</summary>
+              <div class="settings-body">
+                <div class="field-pair">
+                  <label class="field-group"><span class="field-label">Token budget</span><select class="select-input" id="budget"></select></label>
+                  <label class="field-group"><span class="field-label">Limit per source</span><select class="select-input" id="cap"></select></label>
+                </div>
+                <label class="check-row check-row-tall"><input type="checkbox" class="checkbox" id="cleanup" /><span>Clean up pages<small>Drops images, menus, cookie lines, repeats and empty sections. Code is never touched.</small></span></label>
+                <label class="check-row check-row-tall"><input type="checkbox" class="checkbox" id="instructions-on" /><span>Add instructions<small>Placed after the sources, where models follow them better.</small></span></label>
+                <div class="field-group" id="instructions-editor" hidden>
+                  <label class="field-group"><span class="field-label">Start from</span><select class="select-input" id="instructions-preset"></select></label>
+                  <textarea class="field" id="instructions" rows="7" aria-label="Instructions" aria-describedby="instructions-note"></textarea>
+                  <p class="field-note" id="instructions-note"><code>{query}</code> becomes your query.</p>
                 </div>
               </div>
-
-              <!-- Domain / Site Filter -->
-              <div class="config-field">
-                <label for="input-site" class="field-label">
-                  <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                  </svg>
-                  <span>Only search these sites (optional)</span>
-                </label>
-                <input
-                  type="text"
-                  id="input-site"
-                  placeholder="e.g. arxiv.org, github.com"
-                  spellcheck="false"
-                  aria-describedby="site-hint site-error"
-                  aria-invalid="false"
-                >
-                <span class="field-hint" id="site-hint">Separate several sites with commas. Pasted links are reduced to their site.</span>
-                <span class="field-error hidden" id="site-error" role="status"></span>
-              </div>
-
-              <!-- Quick search switch (two-stage: titles first, fetch pages after) -->
-              <div class="config-switch-row">
-                <div class="switch-labels">
-                  <span class="switch-title" id="quick-title">Quick search</span>
-                  <span class="switch-subtitle" id="quick-desc">Titles and snippets only, much faster. Fetch the pages you want afterwards.</span>
-                </div>
-                <label class="toggle-switch">
-                  <input type="checkbox" id="check-quick-search" aria-labelledby="quick-title" aria-describedby="quick-desc">
-                  <span class="slider" aria-hidden="true"></span>
-                </label>
-              </div>
-
-              <!-- Bypass Cache Switch -->
-              <div class="config-switch-row">
-                <div class="switch-labels">
-                  <span class="switch-title" id="no-cache-title">Bypass cache</span>
-                  <span class="switch-subtitle" id="no-cache-desc">Fetch pages fresh instead of using Jina's cache (slower)</span>
-                </div>
-                <label class="toggle-switch">
-                  <input type="checkbox" id="check-no-cache" aria-labelledby="no-cache-title" aria-describedby="no-cache-desc">
-                  <span class="slider" aria-hidden="true"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- What the tool does -->
-          <div class="feature-bullets">
-            <div class="feature-item">
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <span>Each result becomes a source with its URL, date (when Jina finds one) and size in tokens</span>
-            </div>
-            <div class="feature-item">
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <span>Choose which sources to keep, then copy them as one numbered Markdown document</span>
-            </div>
-            <div class="feature-item">
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <span>Paste a web address to read one page, no key needed; past results are kept in History</span>
-            </div>
+            </details>
           </div>
         </div>
-
-        <div class="panel-footer">
-          <span class="footer-meta">Engine: <strong class="text-white">Jina (s.jina.ai, r.jina.ai)</strong></span>
-          <button type="button" class="btn-text-link" id="btn-open-shortcuts" aria-haspopup="dialog">Keyboard shortcuts</button>
+        <div class="panel-run">
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-run">Search the web</button>
         </div>
+        <footer class="panel-footer">
+          <span>Requests go straight to Jina</span>
+          <button type="button" class="link-button" id="btn-shortcuts" aria-haspopup="dialog">Shortcuts</button>
+        </footer>
       </section>
 
-      <!-- DRAGGABLE SPLIT RESIZER (arrow keys, Home and End also work) -->
-      <div
-        class="split-resizer"
-        id="split-resizer"
-        role="separator"
-        aria-orientation="vertical"
-        aria-controls="panel-input"
-        aria-label="Resize query and results panels"
-        aria-valuemin="20"
-        aria-valuemax="80"
-        aria-valuenow="42"
-        tabindex="0"
-        title="Drag to resize panels (double-click to reset)"
-      >
-        <div class="resizer-handle"></div>
-      </div>
+      <div class="split-resizer" id="resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="panel-input" aria-label="Resize panels" aria-valuemin="20" aria-valuemax="80" title="Drag to resize, double-click to reset"></div>
 
-      <!-- RIGHT PANEL: Results Output -->
-      <section class="panel panel-right" id="panel-output" aria-labelledby="heading-results">
-        <div class="panel-toolbar">
-          <div class="toolbar-left flex-grow">
-            <h2 class="panel-heading" id="heading-results">Results</h2>
-
-            <!-- Find in results -->
-            <div class="doc-search-box hidden" id="doc-search-container">
-              <div class="doc-search-input-wrap">
-                <svg aria-hidden="true" focusable="false" class="icon icon-xs text-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <input
-                  type="search"
-                  id="input-doc-search"
-                  placeholder="Find in results..."
-                  aria-label="Find in results"
-                  aria-describedby="doc-search-count"
-                  title="Enter for next match, Shift+Enter for previous, Esc to clear"
-                >
-              </div>
-              <span class="match-counter" id="doc-search-count" aria-live="polite">0/0</span>
-              <div class="match-nav-btns">
-                <button type="button" class="btn-match-nav" id="btn-match-prev" aria-label="Previous match" disabled>↑</button>
-                <button type="button" class="btn-match-nav" id="btn-match-next" aria-label="Next match" disabled>↓</button>
-              </div>
+      <!-- Results -->
+      <section class="panel panel-output" id="panel-output" tabindex="-1" aria-label="Results">
+        <div class="panel-header">
+          <h2 class="panel-title">Results</h2>
+          <div class="panel-actions">
+            <div class="search" id="find" role="search" hidden>
+              <input class="field field-compact" id="find-input" type="search" placeholder="Find in results" aria-label="Find in results" aria-describedby="find-count" />
+              <span class="search-count" id="find-count" role="status"></span>
+              <button type="button" class="icon-button" id="btn-find-previous" aria-label="Previous match"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+              <button type="button" class="icon-button" id="btn-find-next" aria-label="Next match"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
             </div>
-          </div>
-
-          <div class="toolbar-actions">
-            <!-- Render Switcher: Preview vs Raw -->
-            <div class="view-toggle-group" id="render-toggle-group" role="group" aria-label="Results view">
-              <button type="button" class="btn-render-mode active" data-render="sources" id="btn-render-preview" aria-pressed="true" title="Browse sources and choose which to include">
-                <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-                <span>Sources</span>
-              </button>
-              <button type="button" class="btn-render-mode" data-render="output" id="btn-render-raw" aria-pressed="false" title="Exactly what Copy and Export produce, in the chosen format">
-                <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="16 18 22 12 16 6"></polyline>
-                  <polyline points="8 6 2 12 8 18"></polyline>
-                </svg>
-                <span>Output</span>
-              </button>
-            </div>
-
-            <button type="button" class="btn-tool" id="btn-copy-results" disabled title="Copy the included sources in the chosen format">
-              <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span>Copy</span>
-            </button>
-
-            <button type="button" class="btn-tool" id="btn-export-markdown" disabled title="Download the included sources in the chosen format">
-              <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Export</span>
-            </button>
-
-            <button type="button" class="btn-tool" id="btn-clear-results" disabled title="Clear results" aria-label="Clear results">
-              <svg aria-hidden="true" focusable="false" class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-            </button>
+            <button type="button" class="btn btn-primary" id="btn-copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
+            <button type="button" class="btn" id="btn-export"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export</button>
+            <button type="button" class="btn btn-ghost btn-icon" id="btn-clear" aria-label="Clear results" title="Clear results"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
           </div>
         </div>
 
-        <div class="panel-body output-body" id="output-container" aria-busy="false">
-          <!-- State 1: Idle Empty State -->
-          <div class="empty-state" id="state-empty">
-            <div class="empty-icon-wrap" aria-hidden="true">
-              <svg aria-hidden="true" focusable="false" class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
-            </div>
-            <h3 class="empty-title">No results yet</h3>
-            <p class="empty-subtitle">
-              Type a question or topic and press Enter. Each result appears as a source you can read, include or leave out, then copy as Markdown.
-            </p>
-            <p class="empty-samples-label" id="sample-chips-label">Or open an illustrative sample (no key or tokens needed):</p>
-            <div class="sample-chips" id="sample-chips" role="group" aria-labelledby="sample-chips-label">
-              <!-- Generated from SAMPLES in app.js -->
-            </div>
+        <div class="results-toolbar" id="results-toolbar" hidden>
+          <div class="tabs" role="tablist" aria-label="Results">
+            <button type="button" class="tab" role="tab" id="tab-sources" data-tab="sources" aria-controls="sources-view" aria-selected="true">Sources <span class="count" id="sources-count"></span></button>
+            <button type="button" class="tab" role="tab" id="tab-output" data-tab="output" aria-controls="output-view" aria-selected="false">Output</button>
           </div>
-
-          <!-- State 2: Loading -->
-          <div class="loading-state hidden" id="state-loading">
-            <div class="loader-visual" aria-hidden="true">
-              <div class="pulse-ring"></div>
-              <svg aria-hidden="true" focusable="false" class="icon-spin text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="2" x2="12" y2="6"></line>
-                <line x1="12" y1="18" x2="12" y2="22"></line>
-                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                <line x1="2" y1="12" x2="6" y2="12"></line>
-                <line x1="18" y1="12" x2="22" y2="12"></line>
-                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-              </svg>
+          <div class="results-tools">
+            <button type="button" class="btn btn-xs" id="btn-fetch-all" hidden></button>
+            <button type="button" class="btn btn-xs" id="btn-expand-all" hidden></button>
+            <div class="segmented" role="group" aria-label="Format of Copy, Export and Output">
+              <button type="button" class="segment" data-format="markdown" aria-pressed="true">Markdown</button>
+              <button type="button" class="segment" data-format="xml" aria-pressed="false" title="Anthropic’s &lt;documents&gt; structure for prompts. Exports as .txt.">XML tags</button>
+              <button type="button" class="segment" data-format="json" aria-pressed="false">JSON</button>
             </div>
-            <h3 class="loading-title" id="loading-title">Searching the web</h3>
-            <p class="loading-subtitle" id="loading-subtitle">
-              Jina is running the search and converting the top results to Markdown. Large pages take longer.
-            </p>
-            <p class="loading-elapsed" id="loading-elapsed">0 s elapsed</p>
-            <button type="button" class="btn-tool" id="btn-cancel-loading">Cancel search</button>
-          </div>
-
-          <!-- State 3: Rendered Results -->
-          <div class="results-viewer hidden" id="state-results">
-            <!-- Summary: what will be copied, cleanup, view controls -->
-            <div class="results-summary" id="results-summary">
-              <p class="sample-banner hidden" id="sample-banner">
-                Illustrative sample. The links go to real pages, but the page text is a short summary written for this demo, with typical web-page clutter added so you can see the cleanup at work. Run a live search for real results.
-              </p>
-              <p class="render-notice hidden" id="render-notice">
-                Formatted preview isn't available because the Markdown libraries didn't load, so page content shows as plain text.
-              </p>
-              <!-- Token budget meter -->
-              <div class="budget-meter">
-                <div class="meter-track" id="meter-track" role="meter" aria-label="Estimated tokens against your budget" aria-valuemin="0" aria-valuemax="32000" aria-valuenow="0" data-level="ok">
-                  <div class="meter-fill" id="meter-fill"></div>
-                </div>
-                <p class="meter-text" id="meter-text"></p>
-              </div>
-              <p class="summary-line" id="summary-line"></p>
-              <p class="summary-sub" id="summary-sub"></p>
-
-              <!-- Output settings -->
-              <div class="output-controls">
-                <div class="control-group">
-                  <span class="control-label" id="format-label">Format</span>
-                  <div class="view-toggle-group" role="group" aria-labelledby="format-label">
-                    <button type="button" class="btn-render-mode active" id="btn-format-markdown" aria-pressed="true" title="Numbered Markdown document">Markdown</button>
-                    <button type="button" class="btn-render-mode" id="btn-format-xml" aria-pressed="false" title="Anthropic-style &lt;documents&gt; tags for prompts (exports as .txt)">XML tags</button>
-                    <button type="button" class="btn-render-mode" id="btn-format-json" aria-pressed="false" title="Structured data for programs">JSON</button>
-                  </div>
-                </div>
-                <label class="control-group" for="select-budget">
-                  <span class="control-label">Budget</span>
-                  <span class="select-wrapper"><select id="select-budget" class="select-custom select-compact"></select></span>
-                </label>
-                <label class="control-group" for="select-cap">
-                  <span class="control-label">Per source</span>
-                  <span class="select-wrapper"><select id="select-cap" class="select-custom select-compact"></select></span>
-                </label>
-                <button type="button" class="btn-tool" id="btn-fit-budget" title="Choose the largest per-source limit that keeps the output within the budget">Fit to budget</button>
-              </div>
-
-              <div class="summary-controls">
-                <label class="check-row" for="check-instructions">
-                  <input type="checkbox" id="check-instructions" aria-describedby="instructions-hint">
-                  <span>Add answering instructions</span>
-                </label>
-                <span class="visually-hidden" id="instructions-hint">Adds instructions for the model after the sources, which tends to work better with long inputs.</span>
-                <button type="button" class="btn-tool" id="btn-edit-instructions" aria-expanded="false" aria-controls="instructions-editor">Edit instructions</button>
-                <label class="check-row" for="check-cleanup" title="Removes images, navigation link lists, cookie and 'skip to content' lines, repeated lines and empty sections. Code blocks are never changed.">
-                  <input type="checkbox" id="check-cleanup" aria-describedby="cleanup-hint">
-                  <span>Clean up page content</span>
-                </label>
-                <span class="visually-hidden" id="cleanup-hint">Removes images, navigation link lists, cookie and skip-to-content lines, repeated lines and empty sections. Code blocks are never changed.</span>
-                <button type="button" class="btn-tool" id="btn-toggle-all-sources" aria-expanded="false">Expand all</button>
-                <button type="button" class="btn-tool btn-tool-accent hidden" id="btn-fetch-all">Fetch included pages</button>
-              </div>
-              <p class="fetch-progress hidden" id="fetch-progress" role="status"></p>
-
-              <!-- Instructions editor -->
-              <div class="instructions-editor hidden" id="instructions-editor">
-                <div class="editor-head">
-                  <label for="input-instructions" class="field-label">Instructions, added after the sources</label>
-                  <label class="editor-preset" for="select-instructions-preset">
-                    <span>Start from</span>
-                    <span class="select-wrapper"><select id="select-instructions-preset" class="select-custom select-compact"></select></span>
-                  </label>
-                </div>
-                <textarea id="input-instructions" rows="6" spellcheck="true" aria-describedby="instructions-help"></textarea>
-                <p class="field-hint" id="instructions-help"><code class="code-inline">&#123;query&#125;</code> is replaced with your search query. Placed after the sources because models tend to answer long-input questions better that way.</p>
-              </div>
-            </div>
-
-            <!-- Sources view: one item per result -->
-            <div class="sources-list" id="sources-list" aria-label="Sources"></div>
-
-            <!-- Output view: exactly what Copy and Export produce, in the chosen format -->
-            <pre class="raw-pre hidden" id="raw-output" tabindex="0" aria-label="Output for Copy and Export"></pre>
           </div>
         </div>
 
-        <div class="panel-footer">
-          <div class="footer-meta truncate" id="footer-active-query">
-            Waiting for query
-          </div>
-          <div class="footer-stats" id="footer-stats">
-            <!-- Word/Token stats populated via JS -->
-          </div>
+        <div class="empty" id="empty">
+          <h3 class="empty-title">Ask a question, get <span class="underlined">sources</span></h3>
+          <p class="empty-text">Each result arrives as a numbered source with its address, date and size in tokens. Untick what you don’t need, then copy the rest.</p>
+          <p class="field-title">Or look around with a sample. No tokens are used.</p>
+          <ul class="sample-grid">
+            <li><button type="button" class="sample" data-sample="mcp"><strong>Model Context Protocol</strong><span>What it is and how it works</span></button></li>
+            <li><button type="button" class="sample" data-sample="core-web-vitals"><strong>Core Web Vitals</strong><span>Thresholds for LCP, INP and CLS</span></button></li>
+            <li><button type="button" class="sample" data-sample="rust-wasm"><strong>Rust to WebAssembly</strong><span>Compiling for the browser</span></button></li>
+          </ul>
         </div>
+
+        <div class="loading" id="loading" role="status" hidden>
+          <div class="loading-bar"></div>
+          <h3 class="empty-title" id="loading-title"></h3>
+          <p class="empty-text" id="loading-text"></p>
+          <p class="field-note" id="loading-elapsed" aria-live="off"></p>
+          <button type="button" class="btn" id="btn-cancel">Cancel</button>
+        </div>
+
+        <div class="results" id="results" hidden>
+          <dl class="stats">
+            <div class="stat stat-budget">
+              <dt>Token budget</dt>
+              <dd class="stat-figure" id="stat-tokens"></dd>
+              <dd class="stat-note"><span id="stat-tokens-note"></span><button type="button" class="link-button" id="btn-fit" title="Use the largest limit per source that fits the budget" hidden>Fit to budget</button></dd>
+              <dd class="meter" id="meter" role="meter" aria-label="Estimated tokens against your budget" aria-valuemin="0"></dd>
+            </div>
+            <div class="stat"><dt>Included</dt><dd class="stat-figure" id="stat-sources"></dd><dd class="stat-note" id="stat-sources-note"></dd></div>
+            <div class="stat"><dt>Clutter removed</dt><dd class="stat-figure" id="stat-removed"></dd><dd class="stat-note" id="stat-removed-note"></dd></div>
+            <div class="stat"><dt>Billed by Jina</dt><dd class="stat-figure" id="stat-billed"></dd><dd class="stat-note" id="stat-billed-note"></dd></div>
+          </dl>
+          <p class="sample-notice" id="sample-notice" hidden>This is a sample. The links are real, but the page text is a short summary written for this app, with typical clutter added to show the cleanup.</p>
+          <div id="sources-view" role="tabpanel" aria-labelledby="tab-sources"><div class="sources" id="sources-list"></div></div>
+          <div id="output-view" role="tabpanel" aria-labelledby="tab-output" hidden><pre class="output-text" id="output-text" tabindex="0" aria-label="Exactly what Copy and Export produce" data-find></pre></div>
+        </div>
+
+        <footer class="panel-footer"><span class="truncate" id="footer-query"></span><span class="footer-stats" id="footer-stats"></span></footer>
       </section>
     </main>
-
-    <!-- Privacy & Key Dialog (native <dialog>: focus is trapped while open and returned on close) -->
-    <dialog class="modal" id="modal-privacy" aria-labelledby="modal-title">
-      <div class="modal-dialog">
-        <div class="modal-header">
-          <div class="modal-title-row">
-            <svg aria-hidden="true" focusable="false" class="icon icon-md text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            <h2 class="modal-title" id="modal-title">Privacy and your API key</h2>
-          </div>
-          <button type="button" class="btn-modal-close" id="btn-close-privacy" aria-label="Close">×</button>
-        </div>
-
-        <div class="modal-body">
-          <div class="modal-section">
-            <h3 class="modal-sec-title">What this page stores</h3>
-            <p class="modal-sec-text">
-              Your query, search options, output settings (cleanup, format, budget, per-source limit and any instructions you write) and panel width are saved in this browser's <code class="code-inline">localStorage</code> so they're still there next time.
-            </p>
-            <p class="modal-sec-text">
-              Unless you turn it off in History, completed searches and pages, including their full page text, are saved in this browser's <code class="code-inline">IndexedDB</code> so you can reopen them. The 50 most recent are kept, plus any you pin. Samples are never saved.
-            </p>
-            <p class="modal-sec-text">
-              Your API key is kept in <code class="code-inline">sessionStorage</code> and forgotten when you close the tab. If you tick "Remember on this device", it moves to <code class="code-inline">localStorage</code> under <code class="code-inline">llm-search:apiKey</code> instead.
-            </p>
-          </div>
-
-          <div class="modal-section">
-            <h3 class="modal-sec-title">Where your data goes</h3>
-            <p class="modal-sec-text">
-              When you search, your query, site filter and API key go straight from your browser to Jina (<code class="code-inline">https://s.jina.ai</code>) over HTTPS. When you read a page or fetch one after a quick search, its address goes to Jina Reader (<code class="code-inline">https://r.jina.ai</code>), with your key if you've added one. Jina handles these under its own terms and privacy policy. This page has no server, analytics or tracking of its own.
-            </p>
-            <p class="modal-sec-text">
-              "Copy link" creates a link containing your query and site filter, so anyone you send it to can see them. It never includes your API key, and opening a link fills in the query without running it.
-            </p>
-            <p class="modal-sec-text">
-              The two open-source libraries used to render results (marked and DOMPurify) are bundled locally with this app — no third-party CDN scripts are loaded. The Inter web font is loaded from Google Fonts, which can see your IP address when it loads. Images inside search results aren't loaded unless you open them.
-            </p>
-          </div>
-
-          <div class="modal-section">
-            <h3 class="modal-sec-title">Jina API keys</h3>
-            <p class="modal-sec-text">
-              This app runs purely in your browser and requires your personal Jina API key — there is no backend server, proxy, or built-in key. You can get a key from <a href="https://jina.ai/api-dashboard" target="_blank" rel="noopener noreferrer" class="link-external">jina.ai</a>. Your key is sent straight from your browser to Jina over HTTPS and stored only locally if you choose to remember it.
-            </p>
-          </div>
-
-          <div class="modal-section callout-emerald">
-            <h3 class="modal-sec-title text-emerald-bright">Removing your data</h3>
-            <p class="modal-sec-text">
-              "Remove key" in search options deletes the key from both storage areas, and History has its own "Clear history". The button below removes everything this page has saved in your browser, including history.
-            </p>
-            <div>
-              <button type="button" class="btn-danger-outline" id="btn-clear-all-data">Clear all saved data</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn-modal-primary" id="btn-dismiss-privacy">Done</button>
-        </div>
-      </div>
-    </dialog>
-
-    <!-- History dialog -->
-    <dialog class="modal modal-wide" id="modal-history" aria-labelledby="history-title">
-      <div class="modal-dialog">
-        <div class="modal-header">
-          <div class="modal-title-row">
-            <svg aria-hidden="true" focusable="false" class="icon icon-md text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="9"></circle>
-              <polyline points="12 7 12 12 15.5 14"></polyline>
-            </svg>
-            <h2 class="modal-title" id="history-title">History</h2>
-          </div>
-          <button type="button" class="btn-modal-close" id="btn-close-history" aria-label="Close">×</button>
-        </div>
-        <div class="modal-body">
-          <div class="history-toolbar">
-            <input type="search" id="input-history-filter" class="history-filter" placeholder="Filter by query or site" aria-label="Filter history">
-            <label class="check-row" for="check-save-history">
-              <input type="checkbox" id="check-save-history">
-              <span>Save new results</span>
-            </label>
-          </div>
-          <p class="history-status" id="history-status" role="status"></p>
-          <ul class="history-list" id="history-list" aria-label="Saved results"></ul>
-        </div>
-        <div class="modal-footer modal-footer-split">
-          <button type="button" class="btn-danger-outline" id="btn-clear-history">Clear history</button>
-          <div class="modal-footer-actions">
-            <button type="button" class="btn-tool" id="btn-combine-history" disabled>Combine selected</button>
-            <button type="button" class="btn-modal-primary" id="btn-dismiss-history">Done</button>
-          </div>
-        </div>
-      </div>
-    </dialog>
-
-    <!-- Keyboard shortcuts dialog -->
-    <dialog class="modal" id="modal-shortcuts" aria-labelledby="shortcuts-title">
-      <div class="modal-dialog">
-        <div class="modal-header">
-          <div class="modal-title-row">
-            <h2 class="modal-title" id="shortcuts-title">Keyboard shortcuts</h2>
-          </div>
-          <button type="button" class="btn-modal-close" id="btn-close-shortcuts" aria-label="Close">×</button>
-        </div>
-        <div class="modal-body">
-          <table class="shortcuts-table">
-            <tbody>
-              <tr><th scope="row"><kbd class="kbd-mod">Ctrl</kbd> + <kbd>K</kbd></th><td>Go to the query box</td></tr>
-              <tr><th scope="row"><kbd class="kbd-mod">Ctrl</kbd> + <kbd>Enter</kbd></th><td>Search or read, from anywhere</td></tr>
-              <tr><th scope="row"><kbd>Esc</kbd></th><td>Cancel a running search; clear find</td></tr>
-              <tr><th scope="row"><kbd>/</kbd></th><td>Find in results</td></tr>
-              <tr><th scope="row"><kbd>?</kbd></th><td>Show this list</td></tr>
-              <tr><th scope="row"><kbd>Enter</kbd> / <kbd>Shift</kbd> + <kbd>Enter</kbd></th><td>Next / previous match, in the find box</td></tr>
-            </tbody>
-          </table>
-          <label class="check-row shortcuts-toggle" for="check-single-key">
-            <input type="checkbox" id="check-single-key" aria-describedby="single-key-hint">
-            <span>Single-key shortcuts (<kbd>/</kbd> and <kbd>?</kbd>)</span>
-          </label>
-          <p class="field-hint" id="single-key-hint">Turn these off if they clash with speech input or other assistive technology. They never fire while you're typing in a field.</p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn-modal-primary" id="btn-dismiss-shortcuts">Done</button>
-        </div>
-      </div>
-    </dialog>
   </div>
 
-  <dialog class="app-dialog about-dialog" id="about-dialog" aria-labelledby="about-title">
-    <div class="dialog-header">
-      <h2 class="dialog-title" id="about-title">
-        <svg class="icon" width="16" height="16" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        About Jina AI LLM Search
-      </h2>
-      <button type="button" class="btn-icon" id="btn-close-about" aria-label="Close dialogue">&times;</button>
-    </div>
-    <div class="dialog-body about-body" id="about-llm-search">
-      <div class="about-inner">
-        <header>
-          <p class="about-eyebrow">Documentation</p>
-          <p class="about-lead">
-            Jina AI LLM Search performs live web search and page reading formatted specifically for LLM reasoning and agent workflows, with per-source inclusion controls, boilerplate cleanup, token budgeting, XML/Markdown/JSON output builders and client-side DOMPurify sanitisation.
-          </p>
-        </header>
-        <section class="about-block">
-          <h3>Capabilities</h3>
-          <table class="about-table">
-            <tbody>
-              <tr><th scope="row">Search &amp; Reader API</th><td>Jina Search (<code>https://s.jina.ai</code>) and Jina Reader (<code>https://r.jina.ai</code>), called directly from your browser using your own API key</td></tr>
-              <tr><th scope="row">Output formats</th><td>Markdown, XML context tags, and structured JSON with customisable instruction headers</td></tr>
-              <tr><th scope="row">Context curation</th><td>Per-source include/exclude toggles, per-source character/token limits, regex boilerplate cleanup and live token budget tracking</td></tr>
-              <tr><th scope="row">Security &amp; privacy</th><td><code>marked</code> and <code>DOMPurify</code> bundled locally; zero telemetry; optional personal API key stored only in your browser</td></tr>
-            </tbody>
-          </table>
-        </section>
+  <!-- History -->
+  <dialog class="drawer" id="history" aria-labelledby="history-title">
+    <div class="drawer-body">
+      <header class="dialog-header">
+        <h2 class="dialog-title" id="history-title">History</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="drawer-search">
+        <input class="field" id="history-filter" type="search" placeholder="Filter by query, title or site" aria-label="Filter History" />
+        <p class="field-note" id="history-status" role="status"></p>
       </div>
+      <ul class="drawer-list" id="history-list" aria-label="Saved results"></ul>
+      <footer class="drawer-footer">
+        <label class="check-row"><input type="checkbox" class="checkbox" id="history-enabled" />Save new results in this browser</label>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="btn-combine" title="Merge the selected results into one, without duplicate pages">Combine selected</button>
+          <button type="button" class="btn" id="btn-clear-history">Clear History</button>
+        </div>
+      </footer>
     </div>
   </dialog>
 
-    <script type="module" src="/src/main.ts"></script>
+  <!-- About and privacy -->
+  <dialog class="app-dialog" id="about" aria-labelledby="about-title">
+    <header class="dialog-header">
+      <h2 class="dialog-title" id="about-title">About and privacy</h2>
+      <button type="button" class="icon-button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="dialog-body prose">
+      <h3>Your key, your account</h3>
+      <p>LLM Search has no server and no key of its own. Everything it does uses your Jina API key and is billed to your Jina account. If Jina stops accepting the key, the app locks until you enter one that works.</p>
+      <p>The key stays in this tab and is forgotten when you close it. If you choose to be remembered, it is kept in this browser’s <code>localStorage</code> instead.</p>
+      <h3>Where your data goes</h3>
+      <p>Searches go from your browser to <code>s.jina.ai</code>, and page addresses to <code>r.jina.ai</code>, with your key in a request header. Jina handles them under its own terms. Nothing is sent anywhere else: there are no analytics, and fonts and libraries are part of the app. Images in results aren’t loaded unless you open them.</p>
+      <p>A copied link holds the query and site filter, never the key. Opening one fills them in without running anything.</p>
+      <h3>What this browser keeps</h3>
+      <p>Your last query and settings, and up to 50 finished results with their page text, plus any you pin. You can turn saving off in History. Samples are never saved.</p>
+      <button type="button" class="btn" id="btn-clear-data">Clear everything and lock</button>
+    </div>
+  </dialog>
+
+  <!-- Keyboard shortcuts -->
+  <dialog class="app-dialog" id="shortcuts" aria-labelledby="shortcuts-title">
+    <header class="dialog-header">
+      <h2 class="dialog-title" id="shortcuts-title">Keyboard shortcuts</h2>
+      <button type="button" class="icon-button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="dialog-body">
+      <dl class="shortcut-list">
+        <div><dt><kbd class="key-modifier">Ctrl</kbd> <kbd>K</kbd></dt><dd>Go to the query</dd></div>
+        <div><dt><kbd class="key-modifier">Ctrl</kbd> <kbd>Enter</kbd></dt><dd>Run it, from anywhere</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Cancel a search, or clear Find</dd></div>
+        <div><dt><kbd>/</kbd></dt><dd>Find in results</dd></div>
+        <div><dt><kbd>Enter</kbd> or <kbd>Shift</kbd> <kbd>Enter</kbd></dt><dd>Next or previous match, in Find</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
+      </dl>
+      <label class="check-row check-row-tall"><input type="checkbox" class="checkbox" id="single-key" /><span>Use <kbd>/</kbd> and <kbd>?</kbd><small>Turn these off if they clash with speech input. They never fire while you’re typing.</small></span></label>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" popover="manual" role="status"></div>
+
+  <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

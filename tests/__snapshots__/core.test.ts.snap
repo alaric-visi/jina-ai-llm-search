@@ -1,0 +1,170 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`output > writes json 1`] = `
+"{
+  "query": "What is the Model Context Protocol and how does it work?",
+  "retrieved": null,
+  "engine": "s.jina.ai",
+  "sample": true,
+  "note": "Illustrative sample. The links go to real pages, but the page text is a short summary written for this demo, with typical web-page clutter added so you can see the cleanup at work. This is not live search output.",
+  "cleanup": true,
+  "max_tokens_per_source": 250,
+  "sources_included": 2,
+  "sources_total": 3,
+  "jina_tokens": null,
+  "instructions": "Answer: What is the Model Context Protocol and how does it work?",
+  "sources": [
+    {
+      "id": 1,
+      "title": "Introducing the Model Context Protocol",
+      "url": "https://www.anthropic.com/news/model-context-protocol",
+      "domain": "anthropic.com",
+      "published": "2024-11-25",
+      "description": "Anthropic's announcement of MCP, an open standard for connecting AI assistants to the systems that hold their data.",
+      "content": "# Introducing the Model Context Protocol\\n\\nAnthropic announced the Model Context Protocol (MCP) in November 2024 as an open standard for linking AI assistants to the places their data lives, such as content repositories, business tools and development environments.\\n\\nThe problem it targets is fragmentation: each new data source has needed its own custom integration, which makes connected systems hard to scale. MCP replaces those one-off connectors with a single protocol.\\n\\n## How it is organised\\n\\nDevelopers can either expose their data through MCP servers or build AI applications, known as MCP clients, that connect to those servers.\\n\\nThe launch included the specification and SDKs, local MCP server support in the Claude desktop apps, and an open-source repository of pre-built servers for systems such as Google Drive, Slack, GitHub, Git, Postgres and Puppeteer.",
+      "content_fetched": true,
+      "truncated": false,
+      "omitted_tokens_estimate": 0,
+      "jina_tokens": null
+    },
+    {
+      "id": 2,
+      "title": "Model Context Protocol",
+      "url": "https://modelcontextprotocol.io/",
+      "domain": "modelcontextprotocol.io",
+      "published": null,
+      "description": "Official documentation and specification for the Model Context Protocol.",
+      "content": "# What is MCP?\\n\\nMCP is an open protocol that standardises how applications provide context to large language models. The documentation compares it to a USB-C port: one standard connector instead of a different cable for every device.\\n\\n## Architecture\\n\\nMCP uses a client-server design with three roles:\\n\\n* **Host**: the AI application the user works in, such as a chat app or an IDE.\\n* **Client**: a connector inside the host that keeps a one-to-one connection with a single server.\\n* **Server**: a program that exposes specific capabilities, either locally or over the network.\\n\\n## What servers can offer\\n\\n* **Tools**: functions the model can call to take actions, normally with the user's approval.\\n* **Resources**: data such as files or database records that give the model context.\\n* **Prompts**: reusable templates for common tasks.\\n\\n## Messages and transports",
+      "content_fetched": true,
+      "truncated": true,
+      "omitted_tokens_estimate": 37,
+      "jina_tokens": null
+    }
+  ]
+}
+"
+`;
+
+exports[`output > writes markdown 1`] = `
+"# Web search results: What is the Model Context Protocol and how does it work?
+
+> **Illustrative sample. The links go to real pages, but the page text is a short summary written for this demo, with typical web-page clutter added so you can see the cleanup at work. This is not live search output.**
+
+---
+
+## [1] Introducing the Model Context Protocol
+
+- URL: https://www.anthropic.com/news/model-context-protocol
+- Published: 2024-11-25
+- Description: Anthropic's announcement of MCP, an open standard for connecting AI assistants to the systems that hold their data.
+
+### Introducing the Model Context Protocol
+
+Anthropic announced the Model Context Protocol (MCP) in November 2024 as an open standard for linking AI assistants to the places their data lives, such as content repositories, business tools and development environments.
+
+The problem it targets is fragmentation: each new data source has needed its own custom integration, which makes connected systems hard to scale. MCP replaces those one-off connectors with a single protocol.
+
+#### How it is organised
+
+Developers can either expose their data through MCP servers or build AI applications, known as MCP clients, that connect to those servers.
+
+The launch included the specification and SDKs, local MCP server support in the Claude desktop apps, and an open-source repository of pre-built servers for systems such as Google Drive, Slack, GitHub, Git, Postgres and Puppeteer.
+
+---
+
+## [2] Model Context Protocol
+
+- URL: https://modelcontextprotocol.io/
+- Description: Official documentation and specification for the Model Context Protocol.
+
+### What is MCP?
+
+MCP is an open protocol that standardises how applications provide context to large language models. The documentation compares it to a USB-C port: one standard connector instead of a different cable for every device.
+
+#### Architecture
+
+MCP uses a client-server design with three roles:
+
+* **Host**: the AI application the user works in, such as a chat app or an IDE.
+* **Client**: a connector inside the host that keeps a one-to-one connection with a single server.
+* **Server**: a program that exposes specific capabilities, either locally or over the network.
+
+#### What servers can offer
+
+* **Tools**: functions the model can call to take actions, normally with the user's approval.
+* **Resources**: data such as files or database records that give the model context.
+* **Prompts**: reusable templates for common tasks.
+
+#### Messages and transports
+
+_[Trimmed: about 37 more tokens of this page were left out.]_
+
+---
+
+## Instructions
+
+Answer: What is the Model Context Protocol and how does it work?
+"
+`;
+
+exports[`output > writes xml 1`] = `
+"<search_metadata>
+<query>What is the Model Context Protocol and how does it work?</query>
+<note>Illustrative sample. The links go to real pages, but the page text is a short summary written for this demo, with typical web-page clutter added so you can see the cleanup at work. This is not live search output.</note>
+<sources_included>2 of 3</sources_included>
+<cleanup>Navigation, images and repeated lines were removed from page text.</cleanup>
+<limit>Each source is limited to about 250 tokens.</limit>
+</search_metadata>
+
+<documents>
+<document index="1">
+<source>https://www.anthropic.com/news/model-context-protocol</source>
+<title>Introducing the Model Context Protocol</title>
+<published>2024-11-25</published>
+<description>Anthropic's announcement of MCP, an open standard for connecting AI assistants to the systems that hold their data.</description>
+<document_content>
+# Introducing the Model Context Protocol
+
+Anthropic announced the Model Context Protocol (MCP) in November 2024 as an open standard for linking AI assistants to the places their data lives, such as content repositories, business tools and development environments.
+
+The problem it targets is fragmentation: each new data source has needed its own custom integration, which makes connected systems hard to scale. MCP replaces those one-off connectors with a single protocol.
+
+## How it is organised
+
+Developers can either expose their data through MCP servers or build AI applications, known as MCP clients, that connect to those servers.
+
+The launch included the specification and SDKs, local MCP server support in the Claude desktop apps, and an open-source repository of pre-built servers for systems such as Google Drive, Slack, GitHub, Git, Postgres and Puppeteer.
+</document_content>
+</document>
+<document index="2">
+<source>https://modelcontextprotocol.io/</source>
+<title>Model Context Protocol</title>
+<description>Official documentation and specification for the Model Context Protocol.</description>
+<document_content>
+# What is MCP?
+
+MCP is an open protocol that standardises how applications provide context to large language models. The documentation compares it to a USB-C port: one standard connector instead of a different cable for every device.
+
+## Architecture
+
+MCP uses a client-server design with three roles:
+
+* **Host**: the AI application the user works in, such as a chat app or an IDE.
+* **Client**: a connector inside the host that keeps a one-to-one connection with a single server.
+* **Server**: a program that exposes specific capabilities, either locally or over the network.
+
+## What servers can offer
+
+* **Tools**: functions the model can call to take actions, normally with the user's approval.
+* **Resources**: data such as files or database records that give the model context.
+* **Prompts**: reusable templates for common tasks.
+
+## Messages and transports
+[Trimmed: about 37 more tokens of this page were left out.]
+</document_content>
+</document>
+</documents>
+
+Answer: What is the Model Context Protocol and how does it work?
+"
+`;

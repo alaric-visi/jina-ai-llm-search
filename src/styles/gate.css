@@ -1,0 +1,222 @@
+/* The key page: a large headline on the left, the key form under it, and what the tool does on the right. */
+@layer views {
+  .gate {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: 0 clamp(20px, 5vw, 80px);
+    overflow: hidden;
+  }
+
+  .gate-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    height: var(--header-h);
+  }
+
+  .gate-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: var(--space-8) 0 64px;
+  }
+
+  .gate-title {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 5.6vw, 76px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+  }
+
+  .gate-text {
+    max-width: 46ch;
+    margin: 44px 0 var(--space-8);
+    color: var(--text-muted);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .gate-form {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 480px;
+  }
+
+  .gate-form .field {
+    min-height: 50px;
+    font-size: 16px;
+  }
+
+  .gate-form .btn-lg {
+    min-width: 220px;
+  }
+
+  .gate-form .field[aria-invalid="true"] {
+    border-color: var(--poor);
+  }
+
+  /* --- Illustration: sources, what they become, and what they cost --- */
+  .gate-stage {
+    position: relative;
+    height: min(560px, 72vh);
+    border-radius: var(--radius-lg);
+    background: var(--surface-0);
+  }
+
+  .gate-card {
+    position: absolute;
+    padding: 18px 20px;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-md);
+  }
+
+  .gate-card-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+
+  .gate-card-label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: var(--signal);
+  }
+
+  .gate-card-text {
+    top: 38%;
+    right: 5%;
+    width: 60%;
+  }
+
+  .gate-card-text pre {
+    margin: 0;
+    color: var(--text-muted);
+    font: 12.5px/1.65 var(--font-mono);
+    white-space: pre-wrap;
+  }
+
+  .gate-card-text b {
+    color: var(--text);
+  }
+
+  .gate-card-text i {
+    color: var(--accent-text);
+    font-style: normal;
+  }
+
+  .gate-card-sources {
+    top: 8%;
+    left: -6%;
+    width: 58%;
+  }
+
+  .gate-card-sources ul {
+    display: grid;
+    gap: 13px;
+    list-style: none;
+    font-size: var(--fs-sm);
+  }
+
+  .gate-card-sources li {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr);
+    gap: 5px 10px;
+    align-items: center;
+    color: var(--text-dim);
+    text-decoration: line-through;
+  }
+
+  .gate-card-sources li::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--border-control);
+    border-radius: 3px;
+  }
+
+  .gate-card-sources .is-on {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .gate-card-sources .is-on::before {
+    border-color: var(--action);
+    background: var(--action);
+  }
+
+  .gate-card-sources li i {
+    grid-column: 2;
+    height: 3px;
+    background: var(--surface-0);
+  }
+
+  .gate-card-sources li:nth-child(2) i { width: 62%; }
+  .gate-card-sources li:nth-child(3) i { width: 40%; }
+  .gate-card-sources li:nth-child(4) i { width: 48%; }
+
+  .gate-card-sources .is-on i {
+    background: var(--accent-line);
+  }
+
+  .gate-card-budget {
+    bottom: 5%;
+    left: 6%;
+    width: 42%;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .gate-card-budget .stat-figure {
+    font-size: 34px;
+  }
+
+  .gate-card-budget .meter {
+    --used: 0.39;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .gate-header {
+      height: 64px;
+    }
+
+    .gate-body {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      padding-top: var(--space-6);
+    }
+
+    .gate-stage {
+      height: 420px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .gate-card-sources {
+      left: 5%;
+      width: 78%;
+    }
+
+    .gate-card-text {
+      display: none;
+    }
+
+    .gate-card-budget {
+      right: 5%;
+      left: auto;
+      width: 60%;
+    }
+  }
+}

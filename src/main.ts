@@ -1,33 +1,23 @@
-import './styles.css';
-import './globals';
-import './app';
+import './styles/index.css';
+import { initFind } from './ui/find';
+import { initGate } from './ui/gate';
+import { initHelp } from './ui/help';
+import { initHistory } from './ui/history';
+import { initLayout } from './ui/layout';
+import { initOutputSettings } from './ui/output-settings';
+import { initQuery } from './ui/query';
+import { initResults } from './ui/results';
+import { initSourcesView } from './ui/sources-view';
 
-function initAboutDialog(): void {
-  const about = document.getElementById('about-dialog') as HTMLDialogElement | null;
-  if (!about) return;
+initLayout();
+initQuery();
+initOutputSettings();
 
-  const open = () => {
-    if (!about.open) about.showModal();
-  };
+// Views redraw in this order, so find comes after the text it searches.
+initResults();
+initSourcesView();
+initFind();
 
-  document.getElementById('btn-about')?.addEventListener('click', open);
-  document.getElementById('btn-close-about')?.addEventListener('click', () => about.close());
-  about.addEventListener('click', (e) => {
-    if (e.target === about) about.close();
-  });
-  about.addEventListener('close', () => {
-    if (location.hash === '#about-llm-search') {
-      history.replaceState(null, '', location.pathname + location.search);
-    }
-  });
-
-  if (location.hash === '#about-llm-search') {
-    open();
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initAboutDialog);
-} else {
-  initAboutDialog();
-}
+initHistory();
+initHelp();
+initGate();
